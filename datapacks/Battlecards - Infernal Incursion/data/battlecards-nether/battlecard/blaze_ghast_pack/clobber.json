@@ -1,0 +1,47 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/clobber",
+  "quickKeywords": ["Attack","Melee","Mana Generator"],
+  "quickComment": "4 budget, 2 damage + 1 lifesteal + 1 AoE + 1 mana",
+  "quickEffects": [
+    {
+      "effect": "entities_in_radius",
+      "radius": 2,
+      "effects": [
+        {
+          "effect": "damage",
+          "amount": 5,
+          "damageType": "minecraft:player_attack"
+        },
+        {
+          "effect": "gain_mana",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "cost": 4,
+  "chargeKeywords": ["Attack","Melee"],
+  "chargeComment": "4 + 4 mana = 8 budget, 7 damage + 1 AoE",
+  "chargeComment2": "Blazes are surprisingly dangerous to touch.",
+  "chargeComment3": "Expects 2 hits on targets in range, but can eek out 3.",
+  "chargeEffects": [
+    {
+      "effect": "repeat",
+      "count": 7,
+      "delay": 2,
+      "effects": [
+        {
+          "effect": "entities_in_radius",
+          "radius": 2,
+          "effects": [
+            {
+              "effect": "damage",
+              "amount": 7,
+              "damageType": "minecraft:player_attack"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

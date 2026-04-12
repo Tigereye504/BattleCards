@@ -79,17 +79,17 @@ modify_health*      x2 (be it for healing or for harm)
 
 --Status Effects--
 
-A status effect's cost is measured in terms of its duration modified by its magnitude.
+A status effect's cost is measured in terms of its duration modified by its magnitude and quality multiplier.
 
 Increasing the magnitude by 1 doubles the duration-value of that status effect.
-If a status effect gains nothing from increased magnitude, don't change the effective duration.
+If a status effect gains nothing from increased magnitude, don't change the duration-value.
 
 Some status effects are significantly more valuable than average.
 In such cases, apply a multiplier to their duration-value.
 Status Effect       Duration-Cost Modifier
 Blindness           x16 (While largely useless against mobs, this is an utterly crippling status to players.)
 Evasion             x32 (This is outright invulnerability by means of removing the user's hitbox.)
-Levitation          x12 if hostile, x1 on user (This is a powerful CC effect, much nastier than slowness. On the user, however, its controlled and so a mild utility.)
+Levitation          x12 if hostile, x1 on user (This is a powerful CC effect, much nastier than slowness. On the user, however, its more controlled and so a mild utility.)
 Mining Fatigue      x2 (Low magnitudes aren't too bad, but high magnitudes effectively disable mining entirely.)
 Multishot           x6 (Firing twice is powerful, but with only one stack I-Frames are likely to get involved. Two stacks is where this gets really spicy.)
 Nausea              x8 (This is a frustrating interface screw, and disables sprinting.)
@@ -98,11 +98,11 @@ Poison              x4 (Damage over time is potent stuff. We all hate cave spide
 Regeneration        x3 (Slow healing, but indeed still healing.)
 Wither              x3 (Less than poison? Yep. Wither can kill, buts it's also very slow.)
 
+If a card has variable duration or damage, price for the effect's average expected duration/magnitude.
 
+When applying multiple status effects, sum together the duration-value of the effects to be applied.
 
-When applying multiple status effects, sum together the duration of the effects to be applied.
-
-Finally, use the duration-cost to find the mana cost of the card's status effects.
+Finally, use the duration-value to find the mana cost of the card's status effects.
 
 Duration-Value      MP Cost
 100 ticks (5 sec)   1

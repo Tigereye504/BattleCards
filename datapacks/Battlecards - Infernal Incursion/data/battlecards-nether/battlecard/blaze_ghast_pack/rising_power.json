@@ -1,5 +1,5 @@
 {
-  "id": "battlecards:blaze_ghast_pack/rising_power",
+  "id": "battlecards-nether:blaze_ghast_pack/rising_power",
   "quickKeywords": ["Status"],
   "quickComment": "Short duration levitate in isolation has some utility",
   "quickEffects": [
@@ -9,15 +9,19 @@
       "duration": 100
     }
   ],
-  "cost": 3,
+  "cost": 2,
   "chargeKeywords": ["Status"],
-  "chargedComment": "1 + 3 mana, 3? status + 1 retain",
-  "chargedComment2": "No points for levitate, it's a slight malus here.",
-  "chargedComment3": "It will be hard to use this more than twice, and mana for payoff dries up if overused.",
+  "chargedComment": "1 + ~2 self-debuff + 2 mana = 5 budget, ~4 status + 1 retain",
+  "chargedComment3": "Expected to be used 1-3 times in a row.",
   "chargeEffects": [
     {
       "effect": "apply_status",
       "type": "minecraft:levitation",
+      "duration": 100
+    },
+    {
+      "effect": "apply_status",
+      "type": "battlecards:on_fire",
       "duration": 100
     },
     {

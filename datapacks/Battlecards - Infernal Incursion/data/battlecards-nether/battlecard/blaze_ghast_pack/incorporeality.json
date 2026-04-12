@@ -1,0 +1,43 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/incorporeality",
+  "quickKeywords": ["Status"],
+  "quickComment": "1 mana for spot dodge, and a half-second of invisibility is largely cosmetic",
+  "quickEffects": [
+    {
+      "effect": "apply_status",
+      "type": "battlecards:evading",
+      "duration": 10,
+      "magnitude": 0
+    },
+    {
+      "effect": "apply_status",
+      "type": "minecraft:invisibility",
+      "duration": 10,
+      "magnitude": 0
+    }
+  ],
+  "cost": 2,
+  "chargeKeywords": ["Status"],
+  "chargedComment": "1 + 5+2/3 blind + 2 mana = 8+2/3 budget, 8+5/12 status",
+  "chargedComment3": "3200 duration-cost malus from Blind, 6500 duration-cost boons.",
+  "chargeEffects": [
+    {
+      "effect": "apply_status",
+      "type": "battlecards:evading",
+      "duration": 200,
+      "magnitude": 0
+    },
+    {
+      "effect": "apply_status",
+      "type": "minecraft:blindness",
+      "duration": 200,
+      "magnitude": 0
+    },
+    {
+      "effect": "apply_status",
+      "type": "minecraft:invisibility",
+      "duration": 200,
+      "magnitude": 0
+    }
+  ]
+}

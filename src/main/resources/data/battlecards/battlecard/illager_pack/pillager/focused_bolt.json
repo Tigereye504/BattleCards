@@ -18,8 +18,8 @@
       ]
     }
   ],
-  "cost": 5,
-  "chargeComment": "3 + 4 self-debuff + 5 mana = 12 budget, 10 damage + (4/2 split) status",
+  "cost": 4,
+  "chargeComment": "3 + 4 self-debuff + 1 long windup + 4 mana = 12 budget, 10 damage + (4/2 split) status",
   "chargeKeywords": ["Attack","Projectile","Status"],
   "chargeEffects": [
     {

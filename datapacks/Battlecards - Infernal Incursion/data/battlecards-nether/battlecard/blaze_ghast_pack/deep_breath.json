@@ -1,0 +1,24 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/deep_breath",
+  "quickKeywords": ["Status"],
+  "quickComment": "Short duration levitate in isolation has some utility",
+  "quickEffects": [
+    {
+      "effect": "apply_status",
+      "type": "minecraft:levitation",
+      "duration": 100
+    }
+  ],
+  "cost": 3,
+  "chargeKeywords": ["Status"],
+  "chargedComment": "1 + 3 mana = 4 budget, 4 status",
+  "chargedComment3": "It will be hard to use this more than twice, and mana for payoff dries up if overused.",
+  "chargeEffects": [
+    {
+      "effect": "apply_status",
+      "type": "battlecards:multishot",
+      "duration": 100,
+      "magnitude": 1
+    }
+  ]
+}

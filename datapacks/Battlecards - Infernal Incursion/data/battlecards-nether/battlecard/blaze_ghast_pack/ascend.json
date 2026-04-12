@@ -1,0 +1,61 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/ascend",
+  "quickKeywords": ["Status"],
+  "quickComment": "Short duration levitate in isolation has some utility",
+  "quickEffects": [
+    {
+      "effect": "apply_status",
+      "type": "minecraft:levitation",
+      "duration": 100
+    }
+  ],
+  "cost": 7,
+  "chargeKeywords": ["Status"],
+  "chargedComment": "1 + ~4 self-debuff + 2 very long windup + 7 mana = ~14 budget, 14 status",
+  "chargedComment2": "9600(100 multishot 5)+3200(100 evading)+200(100 slowfall 2)+100 invisibility=13100 duration-cost = 14 mana cost",
+  "chargeEffects": [
+    {
+      "effect": "apply_status",
+      "type": "minecraft:levitation",
+      "duration": 100,
+      "magnitude": 1
+    },
+    {
+      "effect": "apply_status",
+      "type": "battlecards:on_fire",
+      "duration": 200
+    },
+    {
+      "effect": "repeat",
+      "count": 5,
+      "delay": 25,
+      "effects": [
+        {
+          "effect": "apply_status",
+          "type": "battlecards:multishot",
+          "duration": 100,
+          "magnitude": {
+            "effect": "status_magnitude_scalar",
+            "type": "battlecards:multishot"
+          }
+        }
+      ]
+    },
+    {
+      "effect": "delay",
+      "delay": 100,
+      "after_delay": [
+        {
+          "effect": "apply_status",
+          "type": "minecraft:slow_falling",
+          "duration": 100
+        },
+        {
+          "effect": "apply_status",
+          "type": "minecraft:invisibility",
+          "duration": 100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/fireball",
+  "quickKeywords": ["Attack","Projectile","Status","Mana Generator"],
+  "quickComment": "4 budget (3 + 1 miss chance), 1 damage + 1 status + 2 mana",
+  "quickEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 2,
+      "gravity": 0.01,
+      "divergence": 15,
+      "onHit": [
+        {
+          "effect": "damage",
+          "amount": 4,
+          "damageType": "minecraft:on_fire",
+          "afterDamage": [
+            {
+              "effect": "if_scalar",
+              "effects": [
+                {
+                  "effect": "gain_mana",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "apply_status",
+          "type": "battlecards:on_fire",
+          "duration": 30
+        }
+      ]
+    }
+  ],
+  "cost": 6,
+  "chargeKeywords": ["Attack","Projectile","World Editing"],
+  "chargeComment": "3 + 6 mana = 9 budget, 6 damage + 1 AoE + 2 Block Placement",
+  "chargeEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 1.5,
+      "gravity": 0.01,
+      "onHit": [
+        {
+          "effect": "damage",
+          "amount": 13,
+          "damageType": "minecraft:arrow"
+        }
+      ],
+      "onCollision": [
+        {
+          "effect": "entities_in_radius",
+          "radius": 4,
+          "targetUser": true,
+          "sphereElseCylinder": true,
+          "effects": [
+            {
+              "effect": "damage",
+              "amount": {"effect": "addition_scalar", "a": 17, "b":
+              {"effect": "multiplication_scalar", "a": -4, "b":
+              {"effect": "bounding_scalar", "low": 2, "value":
+              {"effect":"distance_to_target_scalar","userElseTrackedEntity":false}}}},
+              "comment": "This is 'AoE damage with falloff' - an explosion.",
+              "comment2": "It deals 9 damage out to 2 blocks decaying to 1 damage at 4 blocks.",
+              "damageType": "minecraft:explosion"
+            }
+          ]
+        },
+        {
+          "effect": "blocks_in_disk",
+          "blocks": 37,
+          "effects": [{
+            "effect": "random_scalar",
+            "minimum": 0,
+            "maximum": 100,
+            "effects": [{
+              "effect": "if_scalar",
+              "greaterElseLesser": false,
+              "amount": 15,
+              "effects": [{
+                "effect": "snap_block_pos_to_surface",
+                "maxDistance": 4,
+                "maxBackwardDistance": 2,
+                "distanceFromSurface": 1,
+                "effects": [
+                  {
+                    "effect": "replace_block",
+                    "block": "minecraft:fire"
+                  }
+                ]
+              }]
+            }]
+          }]
+        }
+      ]
+    }
+  ]
+}

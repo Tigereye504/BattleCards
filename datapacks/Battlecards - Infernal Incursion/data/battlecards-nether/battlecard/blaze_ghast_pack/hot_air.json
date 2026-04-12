@@ -1,0 +1,37 @@
+{
+  "id": "battlecards-nether:blaze_ghast_pack/hot_air",
+  "quickKeywords": ["Status"],
+  "quickComment": "Short duration levitate in isolation has some utility",
+  "quickEffects": [
+    {
+      "effect": "apply_status",
+      "type": "minecraft:levitation",
+      "duration": 100
+    }
+  ],
+  "cost": 1,
+  "chargeKeywords": ["Status"],
+  "chargedComment": "1 + 1 mana = 1 status + 1 retain",
+  "chargeEffects": [
+    {
+      "effect": "apply_status",
+      "type": "minecraft:levitation",
+      "duration": 100,
+      "magnitude": 1
+    },
+    {
+      "effect": "delay",
+      "delay": 100,
+      "after_delay": [
+        {
+          "effect": "apply_status",
+          "type": "minecraft:slow_falling",
+          "duration": 200
+        }
+      ]
+    },
+    {
+      "effect": "retain"
+    }
+  ]
+}

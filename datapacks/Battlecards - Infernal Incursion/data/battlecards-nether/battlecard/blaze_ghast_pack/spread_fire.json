@@ -1,12 +1,12 @@
 {
-  "id": "battlecards_nether_box:blaze_ghast_pack/spray_fire",
+  "id": "battlecards-nether:blaze_ghast_pack/spread_fire",
   "quickKeywords": ["Attack","Projectile","Status","Mana Generator"],
   "quickComment": "4 budget (3 + 1 miss chance), 1 damage + 1 status + 2 mana",
   "quickEffects": [
     {
       "effect": "throw_card",
       "speed": 2,
-      "gravity": 0,
+      "gravity": 0.01,
       "divergence": 15,
       "onHit": [
         {
@@ -34,15 +34,15 @@
     }
   ],
   "cost": 2,
-  "chargeKeywords": ["Attack","Status","Projectile"],
-  "chargedComment": "3 + 2 mana, 3 damage + (2/2) status + 1 AoE",
+  "chargeKeywords": ["Attack","Status","Projectile", "World Editing"],
+  "chargedComment": "3 + 2 mana = 5 budget, 3 damage + (2/2) status + 1 AoE + 1 Fire placement",
   "chargedComment2": "Due to divergence, only 1 hit is expected.",
   "chargedComment3": "Fire is an odd damage type. Its AP, but also 100% shut down by fire immunity. Tentatively 1x cost?",
   "chargeEffects": [
     {
       "effect": "throw_card",
       "speed": 1.5,
-      "divergence": 10,
+      "divergence": 15,
       "count": 3,
       "countDelay": 5,
       "gravity": 0.01,
@@ -56,6 +56,12 @@
           "effect": "apply_status",
           "type": "battlecards:on_fire",
           "duration": 100
+        }
+      ],
+      "onCollision": [
+        {
+          "effect": "replace_block",
+          "block": "minecraft:fire"
         }
       ]
     }
