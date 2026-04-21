@@ -41,9 +41,9 @@ public class YawToTargetScalarEffect implements CardEffect, CardScalar, CardTool
         }
         Vec3d relativizedPos = scalarEntity.getPos().relativize(context.target.getPos());
         Vec3d removeYAxis = relativizedPos.multiply(1,0,1);
-        Vec3d step1 = removeYAxis.rotateY((float) (scalarEntity.getYaw()*Math.PI/180));
-        //Vec3d step2 = step1.rotateX((float) (context.target.getPitch()*Math.PI/180));
-        Vec3d orientedNormalizedRPos = step1.normalize();
+        Vec3d orientedRPos = removeYAxis.rotateY((float) (scalarEntity.getYaw()*Math.PI/180));
+        //Vec3d step2 = orientedRPos.rotateX((float) (context.target.getPitch()*Math.PI/180));
+        Vec3d orientedNormalizedRPos = orientedRPos.normalize();
         double angleInRads = Math.acos(orientedNormalizedRPos.z);
         if(orientedNormalizedRPos.x < 0){
             angleInRads = -angleInRads;

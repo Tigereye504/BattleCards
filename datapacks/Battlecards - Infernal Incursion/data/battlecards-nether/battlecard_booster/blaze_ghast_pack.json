@@ -1,0 +1,30 @@
+{
+  "id": "battlecards:blaze_ghast_pack/booster_pack",
+  "sourceLootTables": [
+    {"id":"minecraft:entities/blaze","rate": 0.1,"lootingRate": 0.035},
+    {"id":"minecraft:entities/ghast","rate": 0.1,"lootingRate": 0.035, "rolls": 3},
+    {"id": "minecraft:chests/ruined_portal", "rate": 0.25},
+    {"id": "minecraft:chests/nether_bridge", "rate": 0.25, "rolls": 8}
+  ],
+  "commonCount": 4,
+  "commonCards": [
+    "battlecards:blaze_ghast_pack/blazing_shots",
+    "battlecards:blaze_ghast_pack/blind_fire",
+    "battlecards:blaze_ghast_pack/clobber",
+    "battlecards:blaze_ghast_pack/deep_breath",
+    "battlecards:blaze_ghast_pack/dropper",
+    "battlecards:blaze_ghast_pack/fireball",
+    "battlecards:blaze_ghast_pack/hot_air",
+    "battlecards:blaze_ghast_pack/incorporeality",
+    "battlecards:blaze_ghast_pack/spread_fire",
+    "battlecards:blaze_ghast_pack/warmup"
+  ],
+  "rareCount": 1,
+  "rareCards": [
+    "battlecards:blaze_ghast_pack/ascend",
+    "battlecards:blaze_ghast_pack/blazing_turret",
+    "battlecards:blaze_ghast_pack/meteor_swarm",
+    "battlecards:blaze_ghast_pack/ghost_fire",
+    "battlecards:blaze_ghast_pack/rising_power"
+  ]
+}

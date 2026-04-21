@@ -1,0 +1,63 @@
+{
+  "id": "battlecards:blaze_ghast_pack/blind_fire",
+  "quickKeywords": ["Attack","Projectile","Status","Mana Generator"],
+  "quickComment": "4 budget (3 + 1 miss chance), 1 damage + 1 status + 2 mana",
+  "quickEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 2,
+      "gravity": 0.01,
+      "divergence": 15,
+      "onHit": [
+        {
+          "effect": "damage",
+          "amount": 4,
+          "damageType": "minecraft:on_fire",
+          "afterDamage": [
+            {
+              "effect": "if_scalar",
+              "effects": [
+                {
+                  "effect": "gain_mana",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "apply_status",
+          "type": "battlecards:on_fire",
+          "duration": 30
+        }
+      ]
+    }
+  ],
+  "cost": 3,
+  "chargeComment": "1 auto-targeting + 3 mana = 3 budget, 3 damage + 1 AoE",
+  "chargeKeywords": ["Attack","Projectile","Area Of Effect"],
+  "chargeEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 1.5,
+      "divergence": 15,
+      "count": 3,
+      "countDelay": 5,
+      "gravity": 0.01,
+      "pitch": {"effect": "multiplication_scalar", "a":-1,"b": {"effect": "target_nearest_entity", "effects":[{"effect":"pitch_to_target_scalar"}]}},
+      "yaw": {"effect": "multiplication_scalar", "a":-1, "b":{"effect": "target_nearest_entity", "effects":[{"effect":"yaw_to_target_scalar"}]}},
+      "onHit": [
+        {
+          "effect": "damage",
+          "amount": 7,
+          "damageType": "minecraft:on_fire"
+        },
+        {
+          "effect": "apply_status",
+          "type": "battlecards:on_fire",
+          "duration": 100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "battlecards:blaze_ghast_pack/blazing_turret",
+  "quickKeywords": ["Attack","Projectile","Status","Mana Generator"],
+  "quickComment": "4 budget (3 + 1 miss chance), 1 damage + 1 status + 2 mana",
+  "quickEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 2,
+      "gravity": 0.01,
+      "divergence": 15,
+      "onHit": [
+        {
+          "effect": "damage",
+          "amount": 4,
+          "damageType": "minecraft:on_fire",
+          "afterDamage": [
+            {
+              "effect": "if_scalar",
+              "effects": [
+                {
+                  "effect": "gain_mana",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "apply_status",
+          "type": "battlecards:on_fire",
+          "duration": 30
+        }
+      ]
+    }
+  ],
+  "cost": 4,
+  "chargeKeywords": ["Attack","Status","Projectile"],
+  "chargedComment": "1 (auto targeting) + 4 mana = 5 budget, 3 damage + (2/2) status + 1 AoE",
+  "chargedComment2": "Due to divergence, only 1 hit is expected.",
+  "chargeEffects": [
+    {
+      "effect": "throw_card",
+      "speed": 1.5,
+      "piercing": 2,
+      "gravity": 0,
+      "onSpawn": [
+        {
+          "effect": "delay",
+          "delay": 5,
+          "after_delay": [
+            {
+              "effect": "target_tracked_entity",
+              "effects": [
+                {
+                  "effect": "push",
+                  "magnitude": 0.01,
+                  "pitch": 0,
+                  "overrideVelocity": true,
+                  "comment": "the card stalls in midair."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "delay",
+          "delay": 45,
+          "after_delay": [
+            {
+              "effect": "target_tracked_entity",
+              "effects": [
+                {
+                  "effect": "throw_card",
+                  "speed": 1.5,
+                  "divergence": 15,
+                  "count": 3,
+                  "countDelay": 5,
+                  "gravity": 0.01,
+                  "pitch": {"effect": "target_nearest_entity", "targetElseTrack": false, "effects":[{"effect": "target_tracked_entity", "effects":[{"effect": "multiplication_scalar", "a":-1,"b":{"effect":"pitch_to_target_scalar","userElseTrackedEntity":false}}]}]},
+                  "yaw": {"effect": "target_nearest_entity", "targetElseTrack": false, "effects":[{"effect": "target_tracked_entity", "effects":[{"effect": "multiplication_scalar", "a":-1,"b":{"effect":"yaw_to_target_scalar","userElseTrackedEntity":false}}]}]},
+                  "absolutePitch": true,
+                  "originRelativeToUser": false,
+                  "onHit": [
+                    {
+                      "effect": "damage",
+                      "amount": 7,
+                      "damageType": "minecraft:on_fire"
+                    },
+                    {
+                      "effect": "apply_status",
+                      "type": "battlecards:on_fire",
+                      "duration": 100
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "effect": "delay",
+          "delay": 75,
+          "after_delay": [
+            {
+              "effect": "despawn_card_projectile"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
