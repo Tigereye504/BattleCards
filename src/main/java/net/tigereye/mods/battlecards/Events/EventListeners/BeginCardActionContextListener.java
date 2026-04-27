@@ -8,14 +8,14 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
-import net.tigereye.mods.battlecards.Items.interfaces.CardSleeve;
+import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class PreparePersistentContextListener {
+public class BeginCardActionContextListener {
     public static void applyStatusEffects(PersistentCardEffectContext pContext, Entity user, boolean quickElseCharge) {
         if(user instanceof LivingEntity lEntity){
             List<StatusEffect> effectsToRemove = new ArrayList<>();
@@ -34,7 +34,7 @@ public class PreparePersistentContextListener {
         if(pContext.cardItem.getItem() instanceof BattleCardItem bci){
             ItemStack sleeveStack = BattleCardItem.getSleeve(pContext.cardItem);
             if(sleeveStack.getItem() instanceof CardSleeve sleeve){
-                sleeve.preparePersistentContext(pContext,user,sleeveStack,quickElseCharge);
+                sleeve.onBeginCardAction(pContext,user,sleeveStack,quickElseCharge);
             }
         }
     }

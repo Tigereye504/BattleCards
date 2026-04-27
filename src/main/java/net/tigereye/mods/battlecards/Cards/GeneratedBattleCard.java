@@ -6,7 +6,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
-import net.tigereye.mods.battlecards.Events.PreparePersistentContextCallback;
+import net.tigereye.mods.battlecards.Events.BeginCardActionCallback;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -107,16 +107,16 @@ public class GeneratedBattleCard implements BattleCard {
     @Override
     public boolean performQuickEffect(LivingEntity user, ItemStack stack) {
         PersistentCardEffectContext pContext = new PersistentCardEffectContext(user,this,stack);
-        PreparePersistentContextCallback.EVENT.invoker().preparePersistentContext(pContext,user,true);
-        quickEffects.forEach((cardEffect -> cardEffect.apply(pContext)));
+        BeginCardActionCallback.EVENT.invoker().beginCardAction(pContext,user,true);
+        getQuickEffects().forEach((cardEffect -> cardEffect.apply(pContext)));
         return true;
     }
 
     @Override
     public boolean performChargeEffect(LivingEntity user, ItemStack stack) {
         PersistentCardEffectContext pContext = new PersistentCardEffectContext(user,this,stack);
-        PreparePersistentContextCallback.EVENT.invoker().preparePersistentContext(pContext,user,false);
-        chargeEffects.forEach((cardEffect -> cardEffect.apply(pContext)));
+        BeginCardActionCallback.EVENT.invoker().beginCardAction(pContext,user,false);
+        getChargeEffects().forEach((cardEffect -> cardEffect.apply(pContext)));
         return false;
     }
 

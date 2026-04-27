@@ -5,11 +5,9 @@ import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.json.ModelOverrideList;
 import net.minecraft.client.render.model.json.ModelTransformation;
-import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.item.ItemStack;
@@ -21,7 +19,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
-import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -39,7 +36,7 @@ public class GeneratedBoosterPackBakedModel implements FabricBakedModel, BakedMo
     @Override
     public void emitItemQuads(ItemStack stack, Supplier<Random> randomSupplier, RenderContext context) {
         if(stack.hasNbt()) {
-            Identifier packID = new Identifier(stack.getNbt().getString(BoosterPackManager.ID_NBTKEY));
+            Identifier packID = new Identifier(stack.getNbt().getString(BoosterPackManager.ID_KEY));
             Identifier modifiedPackID = new Identifier(packID.getNamespace(),"battlecard/"+packID.getPath());
             BakedModel model = MinecraftClient.getInstance().getItemRenderer().getModels().getModelManager().getModel(modifiedPackID);
             if (model == null) {

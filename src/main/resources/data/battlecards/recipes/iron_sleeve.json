@@ -14,7 +14,8 @@
         }
     },
     "result": {
-        "item": "battlecards:sleeve/iron",
+        "item": "battlecards:sleeve",
+        "data": {"battlecard_sleeve": "battlecards:basic_sleeves/iron"},
         "count": 8
     }
 }

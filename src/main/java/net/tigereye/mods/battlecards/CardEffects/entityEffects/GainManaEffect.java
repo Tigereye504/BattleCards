@@ -10,9 +10,8 @@ import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectCon
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardTooltipNester;
 import net.tigereye.mods.battlecards.CardEffects.scalar.CardScalar;
-import net.tigereye.mods.battlecards.Cards.Json.CardEffectSerializers.CardEffectSerializer;
+import net.tigereye.mods.battlecards.CardEffects.json.CardEffectSerializer;
 import net.tigereye.mods.battlecards.Cards.Json.CardSerializer;
-import net.tigereye.mods.battlecards.Events.DamageCardEffectCallback;
 import net.tigereye.mods.battlecards.Events.ManaGainCardEffectCallback;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 

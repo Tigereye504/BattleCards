@@ -1,10 +1,16 @@
-package net.tigereye.mods.battlecards.Items.interfaces;
+package net.tigereye.mods.battlecards.CardSleeves;
 
+import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.CardEffects.context.CardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public interface CardSleeve {
 
@@ -65,9 +71,6 @@ public interface CardSleeve {
         return amount;
     }
 
-    //TODO: make event and hook for afterDamage
-    default void afterDamage(PersistentCardEffectContext pContext, Entity target, CardEffectContext context, float amountApplied, float amountTaken, ItemStack sleeve){}
-
     /***********************
      * modifyManaCost changes how much a card's charged effect costs to use.
      * @param user
@@ -82,13 +85,31 @@ public interface CardSleeve {
      * Note that both the unmodified and modified costs of cards will be shown in the tooltip.
      * If false, the sleeve is being invoked 'for real' and should apply changes.
      * For example, Batet Sleeves could allow the user to substitute missing mana for blood debt.
-     * When forDisplay is true, the mana cost is set to the user's current available mana. No blood debt is incurred.
-     * When forDisplay is false, the mana cost is set to the user's current available mana and the rest taken in blood.
+     * When forDisplay is true, the mana cost is lowered to the user's current available mana. No blood debt is incurred.
+     * When forDisplay is false, the mana cost is lowered to the user's current available mana and the rest taken in blood.
      * @return
      * Returns the mana cost after the sleeve's modification.
      */
     default int modifyManaCost(Entity user, ItemStack item, int cost, boolean forDisplay){return cost;}
 
+    //TODO: make event and hook for afterDamage
+    default void afterDamage(PersistentCardEffectContext pContext, Entity target, CardEffectContext context, float amountApplied, float amountTaken, ItemStack sleeve){}
+
+    default void onQuickAction(PersistentCardEffectContext pContext, ItemStack sleeve){}
+
+    default void onChargeAction(PersistentCardEffectContext pContext, ItemStack sleeve){}
+
     void preparePersistentContext(PersistentCardEffectContext pContext, Entity user, ItemStack sleeve, boolean quickElseCharge);
 
+    default void onBeginCardAction(PersistentCardEffectContext pContext, Entity user, ItemStack sleeve, boolean quickElseCharge){
+        preparePersistentContext(pContext, user, sleeve, quickElseCharge);
+        if(quickElseCharge){
+            onQuickAction(pContext,sleeve);
+        }
+        else{
+            onChargeAction(pContext,sleeve);
+        }
+    }
+
+    default void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context){}
 }

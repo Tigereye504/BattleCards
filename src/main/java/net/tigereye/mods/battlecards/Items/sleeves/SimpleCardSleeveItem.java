@@ -12,32 +12,31 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SimpleCardSleeve extends CardSleeveItem{
+public class SimpleCardSleeveItem extends CardSleeveItem{
     private float damageMultiplier = 1;
     private float statusEffectDurationMultiplier = 1;
     private int statusEffectMagnitudeAdder = 0;
     private int manaGainAdder = 0;
     private float manaCostMultiplier = 1;
 
-
-    public SimpleCardSleeve(Settings settings){
+    public SimpleCardSleeveItem(Settings settings){
         super(settings);
     }
 
-    public SimpleCardSleeve DamageMultiplier(float damageMultiplier){
+    public SimpleCardSleeveItem DamageMultiplier(float damageMultiplier){
         this.damageMultiplier = damageMultiplier;
         return this;
     }
-    public SimpleCardSleeve StatusEffectModifiers(float statusEffectDurationMultiplier, int statusEffectMagnitudeAdder){
+    public SimpleCardSleeveItem StatusEffectModifiers(float statusEffectDurationMultiplier, int statusEffectMagnitudeAdder){
         this.statusEffectDurationMultiplier = statusEffectDurationMultiplier;
         this.statusEffectMagnitudeAdder = statusEffectMagnitudeAdder;
         return this;
     }
-    public SimpleCardSleeve ManaGainAdder(int manaGainAdder){
+    public SimpleCardSleeveItem ManaGainAdder(int manaGainAdder){
         this.manaGainAdder = manaGainAdder;
         return this;
     }
-    public SimpleCardSleeve ManaCostMultiplier(float manaCostMultiplier){
+    public SimpleCardSleeveItem ManaCostMultiplier(float manaCostMultiplier){
         this.manaCostMultiplier = manaCostMultiplier;
         return this;
     }
@@ -64,6 +63,7 @@ public class SimpleCardSleeve extends CardSleeveItem{
         return (int) Math.ceil(cost*manaCostMultiplier);
     }
 
+    @Override
     public void preparePersistentContext(PersistentCardEffectContext pContext, Entity user, ItemStack sleeve, boolean quickElseCharge) {
         if(damageMultiplier != 1) {
             pContext.modifyDamageCallbacks.add((pContext2, target, context, amount)

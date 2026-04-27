@@ -7,16 +7,17 @@ import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.Battlecards;
 import java.util.Map;
 
-public class GeneratedBattlecardModelLoadingPlugin implements ModelLoadingPlugin {
+public class BattlecardsGeneratedModelLoadingPlugin implements ModelLoadingPlugin {
     public static final Identifier GENERATED_BATTLECARD_MODEL = Identifier.of(Battlecards.MODID,"battlecard");
     public static final Identifier GENERATED_BOOSTER_PACK_MODEL = Identifier.of(Battlecards.MODID,"booster_pack");
+    public static final Identifier GENERATED_SLEEVE_MODEL = Identifier.of(Battlecards.MODID,"sleeve");
     public static final String GENERATED_BATTLECARD_MODEL_LOCATION = "models/battlecard";
-    public static Map<Identifier, Resource> loadedCardModels;
+    public static Map<Identifier, Resource> loadedGeneratedModels;
     @Override
     public void onInitializeModelLoader(Context pluginContext) {
-        loadedCardModels = MinecraftClient.getInstance().getResourceManager()
+        loadedGeneratedModels = MinecraftClient.getInstance().getResourceManager()
                 .findResources(GENERATED_BATTLECARD_MODEL_LOCATION, path -> path.getPath().endsWith(".json"));
-        loadedCardModels.forEach((id,resource) -> {
+        loadedGeneratedModels.forEach((id, resource) -> {
             String trimmedPath = id.getPath().substring(7).split("\\.")[0];
             pluginContext.addModels(new Identifier(id.getNamespace(),trimmedPath));
         });
@@ -29,6 +30,12 @@ public class GeneratedBattlecardModelLoadingPlugin implements ModelLoadingPlugin
         pluginContext.modifyModelAfterBake().register((original, context) -> {
             if (GENERATED_BOOSTER_PACK_MODEL.equals(context.id())) {
                 return new GeneratedBoosterPackBakedModel();
+            }
+            return original;
+        });
+        pluginContext.modifyModelAfterBake().register((original, context) -> {
+            if (GENERATED_SLEEVE_MODEL.equals(context.id())) {
+                return new GeneratedSleeveBakedModel();
             }
             return original;
         });

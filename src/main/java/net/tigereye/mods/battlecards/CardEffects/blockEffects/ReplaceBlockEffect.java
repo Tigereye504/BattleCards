@@ -18,10 +18,9 @@ import net.tigereye.mods.battlecards.CardEffects.modifiers.DelayedEffect;
 import net.tigereye.mods.battlecards.CardEffects.modifiers.IfBlockCondition;
 import net.tigereye.mods.battlecards.CardEffects.scalar.CardScalar;
 import net.tigereye.mods.battlecards.CardEffects.scalar.ConstantScalarEffect;
-import net.tigereye.mods.battlecards.Cards.Json.CardEffectSerializers.CardEffectSerializer;
+import net.tigereye.mods.battlecards.CardEffects.json.CardEffectSerializer;
 import net.tigereye.mods.battlecards.Cards.Json.CardSerializer;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ReplaceBlockEffect implements CardEffect, CardTooltipNester {

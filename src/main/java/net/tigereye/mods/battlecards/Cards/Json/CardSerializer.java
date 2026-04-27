@@ -8,7 +8,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
@@ -16,7 +15,7 @@ import net.tigereye.mods.battlecards.CardEffects.scalar.CardScalarCoordinates;
 import net.tigereye.mods.battlecards.CardEffects.scalar.ConstantScalarEffect;
 import net.tigereye.mods.battlecards.CardEffects.scalar.CardScalar;
 import net.tigereye.mods.battlecards.Cards.GeneratedBattleCard;
-import net.tigereye.mods.battlecards.Cards.Json.CardEffectSerializers.CardEffectSerializer;
+import net.tigereye.mods.battlecards.CardEffects.json.CardEffectSerializer;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
 import java.util.ArrayList;
@@ -147,11 +146,13 @@ public class CardSerializer {
 
     public static List<CardEffect> readCardEffects(Identifier id, JsonArray json){
         List<CardEffect> cardEffects = new ArrayList<>();
-        for (JsonElement entry:
-                json) {
-            CardEffect effect = readCardEffect(entry,id);
-            if(effect != null){
-                cardEffects.add(effect);
+        if(json != null) {
+            for (JsonElement entry :
+                    json) {
+                CardEffect effect = readCardEffect(entry, id);
+                if (effect != null) {
+                    cardEffects.add(effect);
+                }
             }
         }
         return cardEffects;

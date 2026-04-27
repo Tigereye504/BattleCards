@@ -23,7 +23,7 @@ import java.util.*;
 public class BoosterPackManager implements SimpleSynchronousResourceReloadListener {
 
     private static final String RESOURCE_LOCATION = "battlecard_booster";
-    public static final String ID_NBTKEY = "booster_pack";
+    public static final String ID_KEY = "booster_pack";
     public static BoosterPackManager INSTANCE = new BoosterPackManager();
     private final BoosterPackSerializer SERIALIZER = new BoosterPackSerializer();
     //the first String is the loot table that drops the booster pack, the list is the booster packs it can drop
@@ -74,7 +74,7 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
 
     public static ItemStack generateBoosterPackItemstack(Identifier id){
         ItemStack stack = new ItemStack(BCItems.BOOSTER_PACK);
-        stack.getOrCreateNbt().putString(ID_NBTKEY,id.toString());
+        stack.getOrCreateNbt().putString(ID_KEY,id.toString());
         return stack;
     }
 

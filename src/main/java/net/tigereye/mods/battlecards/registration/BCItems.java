@@ -10,18 +10,19 @@ import net.minecraft.item.*;
 import net.minecraft.recipe.SpecialRecipeSerializer;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
+import net.tigereye.mods.battlecards.CardSleeves.Json.SleeveManager;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Items.BattlecardsDeckItem;
 import net.tigereye.mods.battlecards.Items.BoosterPackItem;
 import net.tigereye.mods.battlecards.Items.CardfettiItem;
 import net.tigereye.mods.battlecards.Items.GeneratedCardItem;
+import net.tigereye.mods.battlecards.Items.sleeves.GeneratedCardSleeveItem;
 import net.tigereye.mods.battlecards.Items.sleeves.PennySleeveItem;
-import net.tigereye.mods.battlecards.Items.sleeves.SimpleCardSleeve;
+import net.tigereye.mods.battlecards.Items.sleeves.SimpleCardSleeveItem;
 import net.tigereye.mods.battlecards.PrebuiltDecks.PrebuiltDeckManager;
 import net.tigereye.mods.battlecards.Recipes.PapercraftBoosterRecipe;
 import net.tigereye.mods.battlecards.Recipes.ShredCardsAndBoosterPacksRecipe;
@@ -34,16 +35,17 @@ public class BCItems {
     public static final Item CARDFETTI_BRICK = new Item(new FabricItemSettings().maxCount(64));
     public static final Block CARDFETTI_BLOCK = new Block(FabricBlockSettings.copyOf(Blocks.BAMBOO_PLANKS));
 
+    public static final Item CARD_SLEEVE = new GeneratedCardSleeveItem(new FabricItemSettings().maxCount(64));
     public static final Item SLEEVE_PENNY = new PennySleeveItem(new FabricItemSettings().maxCount(1));
-    public static final Item SLEEVE_IRON = new SimpleCardSleeve(new FabricItemSettings().maxCount(64)).DamageMultiplier(1.5f);
-    public static final Item SLEEVE_DIAMOND = new SimpleCardSleeve(new FabricItemSettings().maxCount(64)).DamageMultiplier(2f);
-    public static final Item SLEEVE_NETHERITE = new SimpleCardSleeve(new FabricItemSettings().maxCount(64)).DamageMultiplier(2.25f);
-    public static final Item SLEEVE_GLOWSTONE = new SimpleCardSleeve(new FabricItemSettings().maxCount(64))
+    public static final Item SLEEVE_IRON = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64)).DamageMultiplier(1.5f);
+    public static final Item SLEEVE_DIAMOND = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64)).DamageMultiplier(2f);
+    public static final Item SLEEVE_NETHERITE = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64)).DamageMultiplier(2.25f);
+    public static final Item SLEEVE_GLOWSTONE = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64))
             .StatusEffectModifiers(1,1);
-    public static final Item SLEEVE_REDSTONE = new SimpleCardSleeve(new FabricItemSettings().maxCount(64))
+    public static final Item SLEEVE_REDSTONE = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64))
             .StatusEffectModifiers(2,0);
-    public static final Item SLEEVE_GOLD = new SimpleCardSleeve(new FabricItemSettings().maxCount(64)).ManaCostMultiplier(.5f);
-    public static final Item SLEEVE_EMERALD = new SimpleCardSleeve(new FabricItemSettings().maxCount(64)).ManaGainAdder(1);
+    public static final Item SLEEVE_GOLD = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64)).ManaCostMultiplier(.5f);
+    public static final Item SLEEVE_EMERALD = new SimpleCardSleeveItem(new FabricItemSettings().maxCount(64)).ManaGainAdder(1);
 
     public static final SpecialRecipeSerializer<PapercraftBoosterRecipe> PAPERCRAFT_BOOSTER_RECIPE_SERIALIZER = new SpecialRecipeSerializer<>(PapercraftBoosterRecipe::new);
     public static final SpecialRecipeSerializer<ShredCardsAndBoosterPacksRecipe> SHRED_CARD_BOOSTER_PACKS_RECIPE_SERIALIZER = new SpecialRecipeSerializer<>(ShredCardsAndBoosterPacksRecipe::new);
@@ -57,13 +59,9 @@ public class BCItems {
                 entries.add(CARDFETTI_BLOCK.asItem());
                 entries.add(DECK);
                 entries.add(SLEEVE_PENNY);
-                entries.add(SLEEVE_IRON);
-                entries.add(SLEEVE_DIAMOND);
-                entries.add(SLEEVE_NETHERITE);
-                entries.add(SLEEVE_GLOWSTONE);
-                entries.add(SLEEVE_REDSTONE);
-                entries.add(SLEEVE_GOLD);
-                entries.add(SLEEVE_EMERALD);
+                SleeveManager.GeneratedSleeves.keySet().stream().sorted().forEachOrdered((id) -> {
+                    entries.add(SleeveManager.generateSleeveItemstack(id));
+                });
                 CardManager.GeneratedCards.keySet().stream().sorted().forEachOrdered((id) -> {
                     entries.add(CardManager.generateCardItemstack(id));
                     CardManager.GeneratedCards.get(id).getVariants().forEach((varID) ->{
@@ -87,6 +85,7 @@ public class BCItems {
         Registry.register(Registries.BLOCK, new Identifier(Battlecards.MODID, "cardfetti_block"), CARDFETTI_BLOCK);
         Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "cardfetti_block"), new BlockItem(CARDFETTI_BLOCK, new Item.Settings()));
         Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "deck"), DECK);
+        Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "sleeve"), CARD_SLEEVE);
         Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "sleeve/penny"), SLEEVE_PENNY);
         Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "sleeve/iron"), SLEEVE_IRON);
         Registry.register(Registries.ITEM, new Identifier(Battlecards.MODID, "sleeve/diamond"), SLEEVE_DIAMOND);

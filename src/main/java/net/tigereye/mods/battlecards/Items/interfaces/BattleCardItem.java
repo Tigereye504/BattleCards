@@ -8,13 +8,14 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
 public interface BattleCardItem {
 
-    public static final int MAX_MANA = 10;
-    static final String SLEEVE_NBT = "battlecard_sleeve";
+    int MAX_MANA = 10;
+    String SLEEVE_NBT = "battlecard_sleeve";
 
     boolean performQuickEffect(ItemStack stack, LivingEntity user, World world);
     boolean performChargeEffect(ItemStack stack, LivingEntity user, World world);
@@ -25,7 +26,7 @@ public interface BattleCardItem {
             return ItemStack.EMPTY;
         }
         ItemStack sleeveStack = ItemStack.fromNbt(item.getSubNbt(SLEEVE_NBT));
-        if(sleeveStack.getItem() instanceof CardSleeve csi){
+        if(sleeveStack.getItem() instanceof CardSleeve){
             return sleeveStack;
         }
         return ItemStack.EMPTY;

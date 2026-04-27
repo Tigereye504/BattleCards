@@ -6,6 +6,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resource.ResourceType;
 import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
+import net.tigereye.mods.battlecards.CardSleeves.Json.SleeveManager;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Config.BCConfig;
 import net.tigereye.mods.battlecards.PrebuiltDecks.PrebuiltDeckManager;
@@ -29,6 +30,7 @@ public class Battlecards implements ModInitializer {
         BCItems.register();
         BCStatusEffects.register();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(CardManager.INSTANCE);
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(SleeveManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(BoosterPackManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(PrebuiltDeckManager.INSTANCE);
         BCListeners.register();

@@ -8,4 +8,7 @@ import net.tigereye.mods.battlecards.Battlecards;
 public class BCConfig implements ConfigData {
     public float BOOSTER_PACK_BASE_UPGRADE_CHANCE = 0.05f;
     public float BOOSTER_PACK_LUCK_SCALING_UPGRADE_CHANCE = 0.05f;
+    //TODO: language
+    public float VARIANT_ART_BASE_CHANCE = 0.05f;
+    public float VARIANT_ART_BASE_CHANCE_PER_LUCK = 0.01f;
 }

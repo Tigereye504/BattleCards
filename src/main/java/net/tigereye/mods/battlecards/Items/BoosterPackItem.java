@@ -1,20 +1,15 @@
 package net.tigereye.mods.battlecards.Items;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
-import net.minecraft.loot.LootTables;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -68,7 +63,7 @@ public class BoosterPackItem extends Item {
     private void openBoosterPack(ItemStack stack, World world, LivingEntity user){
         //get id from nbt
         if(stack.hasNbt()) {
-            String boosterPackIDString = stack.getNbt().getString(BoosterPackManager.ID_NBTKEY);
+            String boosterPackIDString = stack.getNbt().getString(BoosterPackManager.ID_KEY);
             if(boosterPackIDString != null) {
                 Identifier boosterPackId = new Identifier(boosterPackIDString);
                 if (world instanceof ServerWorld sWorld){
@@ -109,7 +104,7 @@ public class BoosterPackItem extends Item {
 
     public static String getBoosterPackID(ItemStack stack){
         if(stack.hasNbt()) {
-            return stack.getNbt().getString(BoosterPackManager.ID_NBTKEY);
+            return stack.getNbt().getString(BoosterPackManager.ID_KEY);
         }
         return null;
     }

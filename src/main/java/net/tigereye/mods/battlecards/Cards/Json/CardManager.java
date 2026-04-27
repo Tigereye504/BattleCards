@@ -6,13 +6,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Pair;
 import net.minecraft.util.math.random.Random;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
 import net.tigereye.mods.battlecards.Cards.BlankBattleCard;
-import net.tigereye.mods.battlecards.Cards.GeneratedBattleCard;
-import net.tigereye.mods.battlecards.PrebuiltDecks.PrebuiltDeckManager;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
 import java.io.InputStream;
@@ -23,9 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 public class CardManager implements SimpleSynchronousResourceReloadListener {
-    //TODO: move chances to config
-    private static final float VARIANT_ART_BASE_CHANCE = 0.05f;
-    private static final float VARIANT_ART_BASE_CHANCE_PER_LUCK = 0.01f;
     private static final String RESOURCE_LOCATION = "battlecard";
     public static final String ID_KEY = "battlecard";
     public static final String VARIANT_KEY = "battlecard_variant";
@@ -98,7 +92,8 @@ public class CardManager implements SimpleSynchronousResourceReloadListener {
         Identifier varID = null;
         if(card != null){
             List<Identifier> variantList = card.getVariants();
-            if(!(card.getVariants().isEmpty()) && random.nextFloat() < VARIANT_ART_BASE_CHANCE+(VARIANT_ART_BASE_CHANCE_PER_LUCK*luck)){
+            if(!(card.getVariants().isEmpty()) && random.nextFloat() <
+                    Battlecards.CONFIG.VARIANT_ART_BASE_CHANCE+(Battlecards.CONFIG.VARIANT_ART_BASE_CHANCE_PER_LUCK*luck)){
                 varID = variantList.get(random.nextInt(card.getVariants().size()));
             }
         }

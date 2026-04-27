@@ -5,11 +5,6 @@ import com.google.gson.JsonObject;
 
 public class CardJsonFormat {
     String id;
-    String art;
-    String icon;
-    String background;
-    String quickDescription;
-    String chargeDescription;
     int cost;
     JsonArray variants;
     JsonArray quickKeywords;

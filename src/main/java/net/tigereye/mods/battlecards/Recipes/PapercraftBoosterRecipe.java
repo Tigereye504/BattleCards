@@ -47,7 +47,7 @@ public class PapercraftBoosterRecipe extends SpecialCraftingRecipe {
 
     public ItemStack craft(RecipeInputInventory inv, DynamicRegistryManager registryManager) {
         ItemStack output = new ItemStack(BCItems.BOOSTER_PACK);
-        output.getOrCreateNbt().putString(BoosterPackManager.ID_NBTKEY,"battlecards:passable_papercraft/booster_pack");
+        output.getOrCreateNbt().putString(BoosterPackManager.ID_KEY,"battlecards:passable_papercraft/booster_pack");
         return output;
     }
 

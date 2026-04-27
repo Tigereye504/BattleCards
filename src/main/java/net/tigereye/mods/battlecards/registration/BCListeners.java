@@ -11,9 +11,9 @@ public class BCListeners {
         LootTableEvents.MODIFY.register(LootTableEventsListener::injectBoosterPacks);
         LootTableEvents.MODIFY.register(LootTableEventsListener::injectPrebuiltDecks);
 
-        PreparePersistentContextCallback.EVENT.register(PreparePersistentContextListener::applySleeve);
-        PreparePersistentContextCallback.EVENT.register(PreparePersistentContextListener::applyStatusEffects);
-        PreparePersistentContextCallback.EVENT.register(PreparePersistentContextListener::applyAttackDamageAttribute);
+        BeginCardActionCallback.EVENT.register(BeginCardActionContextListener::applySleeve);
+        BeginCardActionCallback.EVENT.register(BeginCardActionContextListener::applyStatusEffects);
+        BeginCardActionCallback.EVENT.register(BeginCardActionContextListener::applyAttackDamageAttribute);
 
         DamageCardEffectCallback.EVENT.register(DamageCardEffectListener::applyPersistentContext);
         StatusEffectCardEffectCallback.EVENT.register(StatusEffectCardEffectListener::applyPersistentContext);

@@ -1,21 +1,11 @@
 package net.tigereye.mods.battlecards.Events.EventListeners;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
-import net.tigereye.mods.battlecards.CardEffects.context.CardEffectContext;
-import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
-import net.tigereye.mods.battlecards.Events.ManaGainCardEffectCallback;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
-import net.tigereye.mods.battlecards.Items.interfaces.CardSleeve;
-import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
-
-import java.util.ArrayList;
-import java.util.List;
+import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 
 public class CardManaCostListener {
 

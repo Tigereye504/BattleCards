@@ -8,7 +8,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
-import net.tigereye.mods.battlecards.Items.interfaces.CardSleeve;
+import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 
 public abstract class CardSleeveItem extends Item implements CardSleeve {
 

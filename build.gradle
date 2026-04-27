@@ -47,6 +47,7 @@ dependencies {
     modImplementation ("com.terraformersmc:modmenu:${project.mod_menus_version}") {
         exclude(group: "net.fabricmc.fabric-api")
     }
+
 }
 
 processResources {

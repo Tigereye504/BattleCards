@@ -14,7 +14,8 @@
         }
     },
     "result": {
-        "item": "battlecards:sleeve/glowstone",
+        "item": "battlecards:sleeve",
+        "data": {"battlecard_sleeve": "battlecards:basic_sleeves/glowstone"},
         "count": 8
     }
 }

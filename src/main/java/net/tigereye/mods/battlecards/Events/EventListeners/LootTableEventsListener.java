@@ -28,7 +28,7 @@ public class LootTableEventsListener {
         if(packDropRates != null) {
             for (DropRateData data : packDropRates) {
                 NbtCompound nbt = new NbtCompound();
-                nbt.putString(BoosterPackManager.ID_NBTKEY, data.id);
+                nbt.putString(BoosterPackManager.ID_KEY, data.id);
                 LootPool.Builder poolBuilder = LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(data.rolls))
                         .with(ItemEntry.builder(BCItems.BOOSTER_PACK)

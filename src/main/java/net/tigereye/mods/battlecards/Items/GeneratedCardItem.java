@@ -19,7 +19,6 @@ import net.tigereye.mods.battlecards.CardEffects.RetainCardEffect;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Events.CardManaCostCallback;
-import net.tigereye.mods.battlecards.Events.ManaGainCardEffectCallback;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
 
@@ -73,13 +72,10 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
 
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        if(itemStack.hasNbt()){
-            NbtCompound nbt = itemStack.getNbt();
-            if(CardOwningItem.isCardOwned(itemStack)){
-                if(CardOwningItem.findOwningItemInvSlot(itemStack,user) == null){
-                    itemStack.setCount(0);
-                    return TypedActionResult.consume(itemStack);
-                }
+        if(CardOwningItem.isCardOwned(itemStack)){
+            if(CardOwningItem.findOwningItemInvSlot(itemStack,user) == null){
+                itemStack.setCount(0);
+                return TypedActionResult.consume(itemStack);
             }
         }
         user.setCurrentHand(hand);
@@ -88,9 +84,9 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
 
     @Override
     public boolean performQuickEffect(ItemStack stack, LivingEntity user, World world) {
-        if(stack.hasNbt()){
-            Identifier cardID = new Identifier(stack.getNbt().getString(CardManager.ID_KEY));
-            CardManager.getEntry(cardID).performQuickEffect(user,stack);
+        BattleCard card = getCard(stack);
+        if(card != null){
+            card.performQuickEffect(user,stack);
             afterCardEffects(stack, world, user);
             return true;
         }
@@ -99,9 +95,8 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
 
     @Override
     public boolean performChargeEffect(ItemStack stack, LivingEntity user, World world) {
-        if(stack.hasNbt()){
-            Identifier cardID = new Identifier(stack.getNbt().getString(CardManager.ID_KEY));
-            BattleCard card = CardManager.getEntry(cardID);
+        BattleCard card = getCard(stack);
+        if(card != null){
             if(payManaCost(user,stack,getChargeEffectCost(user,stack,false))){
                 card.performChargeEffect(user,stack);
                 afterCardEffects(stack, world, user);
@@ -128,15 +123,14 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
     }
 
     @Override
-    public int getChargeEffectCost(Entity user, ItemStack item, boolean forDisplay){
-        //if has owner, proceed as normal
+    public int getChargeEffectCost(Entity user, ItemStack stack, boolean forDisplay){
+        //if card has owner, proceed as normal
         //else, double the cost
-        if(item.hasNbt()) {
-            Identifier cardID = new Identifier(item.getNbt().getString(CardManager.ID_KEY));
-            BattleCard card = CardManager.getEntry(cardID);
+        BattleCard card = getCard(stack);
+        if(card != null){
             int cost = card.getChargeEffectCost();
             return CardManaCostCallback.EVENT.invoker()
-                    .modifyManaCost(user,item,card,cost,false);
+                    .modifyManaCost(user,stack,card,cost,forDisplay);
         }
         return 0;
     }
@@ -178,5 +172,13 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
         }
         BattleCard card = CardManager.getEntry(cardID);
         card.appendTooltip(itemStack,world,tooltip,tooltipContext);
+    }
+
+    private BattleCard getCard(ItemStack stack){
+        if(stack.hasNbt()) {
+            Identifier cardID = new Identifier(stack.getNbt().getString(CardManager.ID_KEY));
+            return CardManager.getEntry(cardID);
+        }
+        return null;
     }
 }
