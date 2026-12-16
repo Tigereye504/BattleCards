@@ -156,19 +156,23 @@ Work on a `port/1.21.1` branch. The code won't compile until steps 1–7 are don
     - Card projectiles show the art of the card that threw them. Today the client builds the projectile without the card's context, so it always draws the blank card. Fix: sync the card id (and variant) to the client, e.g. as a tracked data field on `CardProjectileEntity`, and have `getDisplayStack()` use it.
 
 ## 5. Test checklist (`runClient`, plus `runServer` with a second client for multiplayer)
-- [ ] Game launches with no mixin or `defaultRequire` failures, and no datapack load errors in the log.
-- [ ] The creative tab lists every card, variant, sleeve, booster and prebuilt deck, with correct names, tooltips and models.
-- [ ] Each sleeve applies its modifier (damage, magnitude/duration, mana cost, mana gain) and renders on the card.
-- [ ] Deck: add and remove cards, dye it, activate, pause, resume and deactivate. The hotbar is stashed and restored exactly, mana is swapped, and the deck model state changes.
-- [ ] Cards outside a deck have doubled cost (ownership check).
-- [ ] Projectile cards fly with the right gravity and hit effects. Cobweb walking, Undeath, HighStep and Armored/Reinforced/Sundered/Stability all work.
-- [ ] Booster packs drop from mobs and chests (looting bonus included) and open into cards. Prebuilt decks appear in chests. All still true after `/reload`.
-- [ ] Shred and papercraft special recipes, cardfetti fuel values, compression recipes and the smelting recipe work.
-- [ ] Advancements trigger.
-- [ ] Both external datapacks load and their cards work.
-- [ ] Dedicated server: a client sees correct names, models and tooltips (needs section 3).
-- [ ] Config screen opens from Mod Menu.
+- [X] Game launches with no mixin or `defaultRequire` failures, and no datapack load errors in the log.
+- [X] The creative tab lists every card, variant, sleeve, booster and prebuilt deck, with correct names, tooltips and models.
+- [X] Each sleeve applies its modifier (damage, magnitude/duration, mana cost, mana gain) and renders on the card.
+- [X] Deck: add and remove cards, dye it, activate, pause, resume and deactivate. The hotbar is stashed and restored exactly, mana is swapped, and the deck model state changes.
+- [X] Cards outside a deck have doubled cost (ownership check).
+- [X] Projectile cards fly with the right gravity and hit effects. Cobweb walking, Undeath, HighStep and Armored/Reinforced/Sundered/Stability all work.
+- [X] Booster packs drop from mobs and chests (looting bonus included) and open into cards. Prebuilt decks appear in chests. All still true after `/reload`.
+- [X] Shred and papercraft special recipes, cardfetti fuel values, compression recipes and the smelting recipe work.
+- [X] Advancements trigger.
+- [X] Both external datapacks load and their cards work.
+- [X] Dedicated server: a client sees correct names, models and tooltips (needs section 3).
+- [!] Config screen opens from Mod Menu.
 
 ## 6. Risks and open questions
 - **Loot injection timing (2.7):** the biggest design change. Option 1 is recommended.
 - **Exact Fabric API signatures** (ModelLoadingPlugin context, `LootTableEvents`, `FabricBakedModelManager`) change between 1.21.x patch builds. Check each against the genSources of the exact Fabric API version you pin, rather than against this document.
+
+## 6. Issues found in the step 11 test pass
+- **Fixed:** the config screen didn't open from Mod Menu. The `modmenu` entrypoint for `BCModMenuIntegration` was never declared in `fabric.mod.json`. This bug predates the port.
+- **Fixed:** thrown cards could be picked up after bouncing off a mob with i-frames, duplicating the card. In 1.21, `PersistentProjectileEntity.setOwner` makes a projectile pickable when its owner is a player, and deflection calls `setOwner` again. `CardProjectileEntity` now forces `DISALLOWED` in `setOwner` and its `tryPickup` always returns false.

@@ -15,6 +15,9 @@
     ],
     "main": [
       "net.tigereye.mods.battlecards.Battlecards"
+    ],
+    "modmenu": [
+      "net.tigereye.mods.battlecards.client.Config.BCModMenuIntegration"
     ]
   },
   "mixins": [

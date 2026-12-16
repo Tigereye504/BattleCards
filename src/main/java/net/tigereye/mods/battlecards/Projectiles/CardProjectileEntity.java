@@ -1,7 +1,9 @@
 package net.tigereye.mods.battlecards.Projectiles;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
@@ -15,6 +17,8 @@ import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.registration.BCEntities;
 import net.tigereye.mods.battlecards.registration.BCItems;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +59,22 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
     private void init(){
         this.setDamage(0);
         this.pickupType = PickupPermission.DISALLOWED;
+    }
+
+    /**
+     * Since 1.21, setting a player as owner makes arrows pickable, and deflection (e.g. bouncing off a mob with
+     * i-frames) sets the owner again. Thrown cards are copies of the card, so they must never become pickable.
+     */
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        this.pickupType = PickupPermission.DISALLOWED;
+    }
+
+    /** Thrown cards can never be picked up, whatever their pickup permission says. */
+    @Override
+    protected boolean tryPickup(PlayerEntity player) {
+        return false;
     }
 
     public List<CardEffect> getEffectsOnEntityHit(){return onEntityHitEffects;}
