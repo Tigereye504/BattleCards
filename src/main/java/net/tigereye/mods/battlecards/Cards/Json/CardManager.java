@@ -7,23 +7,24 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.tigereye.mods.battlecards.Battlecards;
+import net.tigereye.mods.battlecards.Networking.SyncedJsonManager;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
 import net.tigereye.mods.battlecards.Cards.BlankBattleCard;
 import net.tigereye.mods.battlecards.Components.CardData;
 import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class CardManager implements SimpleSynchronousResourceReloadListener {
+public class CardManager implements SimpleSynchronousResourceReloadListener, SyncedJsonManager {
     private static final String RESOURCE_LOCATION = "battlecard";
     public static CardManager INSTANCE = new CardManager();
+    /** The json files the definitions below were built from, kept to send to clients. */
+    private Map<Identifier, String> loadedJson = new LinkedHashMap<>();
     private final CardSerializer SERIALIZER = new CardSerializer();
     public static Map<Identifier, BattleCard> GeneratedCards = new HashMap<>();
 
@@ -34,12 +35,22 @@ public class CardManager implements SimpleSynchronousResourceReloadListener {
 
     @Override
     public void reload(ResourceManager manager) {
+        apply(SyncedJsonManager.readJson(manager, RESOURCE_LOCATION));
+    }
+
+    @Override
+    public Map<Identifier, String> getLoadedJson() {
+        return loadedJson;
+    }
+
+    @Override
+    public void apply(Map<Identifier, String> json) {
+        loadedJson = json;
         GeneratedCards.clear();
         Battlecards.LOGGER.info("Loading cards.");
-        manager.findResources(RESOURCE_LOCATION, path -> path.getPath().endsWith(".json")).forEach((id,resource) -> {
-            try(InputStream stream = resource.getInputStream()) {
-                Reader reader = new InputStreamReader(stream);
-                CardSerializerOutput output = SERIALIZER.read(id,new Gson().fromJson(reader,CardJsonFormat.class));
+        json.forEach((id, text) -> {
+            try {
+                CardSerializerOutput output = SERIALIZER.read(id,new Gson().fromJson(text,CardJsonFormat.class));
                 if (!GeneratedCards.containsKey(output.id)) {
                     GeneratedCards.put(output.id,output.battleCard);
                 }

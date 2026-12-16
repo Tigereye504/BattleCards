@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.util.Identifier;
+import net.tigereye.mods.battlecards.client.Networking.ClientDataSync;
 import net.tigereye.mods.battlecards.client.Models.BattlecardsGeneratedModelLoadingPlugin;
 import net.tigereye.mods.battlecards.client.Projectiles.CardProjectileRenderer;
 import net.tigereye.mods.battlecards.client.Render.BCGUI;
@@ -20,6 +21,7 @@ public class BattlecardsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BattlecardsGeneratedModelLoadingPlugin.register();
+        ClientDataSync.register();
         EntityRendererRegistry.register(BCEntities.CardProjectileEntityType, CardProjectileRenderer::new);
         BCGUI.register();
         ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {

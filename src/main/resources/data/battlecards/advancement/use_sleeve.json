@@ -2,12 +2,7 @@
   "parent": "battlecards:root",
   "criteria": {
     "use_sleeve": {
-      "conditions": {
-        "item": {
-          "items": "#battlecards:sleeves"
-        }
-      },
-      "trigger": "minecraft:using_item"
+      "trigger": "battlecards:use_sleeve"
     }
   },
   "display": {
@@ -18,7 +13,10 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "id": "battlecards:sleeve/iron"
+      "id": "battlecards:sleeve",
+      "components": {
+        "battlecards:sleeve_id": "battlecards:basic_sleeves/iron"
+      }
     },
     "show_toast": true,
     "title": {

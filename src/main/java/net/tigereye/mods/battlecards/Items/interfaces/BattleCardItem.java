@@ -4,10 +4,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
+import net.tigereye.mods.battlecards.CardSleeves.Json.SleeveManager;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
 import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
@@ -41,10 +41,14 @@ public interface BattleCardItem {
         }
     }
 
-    default void setSleeve(ItemStack item, String sleeve){
-        Item sleeveItem = Registries.ITEM.get(Identifier.tryParse(sleeve));
-        setSleeve(item, sleeveItem.getDefaultStack());
-        //TODO: this will need refactored to allow for data-driven sleeves.
+    /** Puts the data-driven sleeve with the given id (e.g. battlecards:basic_sleeves/iron) on this card. */
+    default void setSleeve(ItemStack item, String sleeveId){
+        Identifier id = Identifier.tryParse(sleeveId);
+        if(id == null){
+            clearSleeve(item);
+            return;
+        }
+        setSleeve(item, SleeveManager.generateSleeveItemstack(id));
     }
 
     default void gainMana(Entity user, ItemStack item, int amount){

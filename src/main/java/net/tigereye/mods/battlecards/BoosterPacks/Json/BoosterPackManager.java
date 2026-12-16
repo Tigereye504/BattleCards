@@ -9,6 +9,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.tigereye.mods.battlecards.Battlecards;
+import net.tigereye.mods.battlecards.Networking.SyncedJsonManager;
 import net.tigereye.mods.battlecards.BoosterPacks.BoosterPackCardList;
 import net.tigereye.mods.battlecards.BoosterPacks.DropRateData;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
@@ -16,15 +17,14 @@ import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.util.*;
 
-public class BoosterPackManager implements SimpleSynchronousResourceReloadListener {
+public class BoosterPackManager implements SimpleSynchronousResourceReloadListener, SyncedJsonManager {
 
     private static final String RESOURCE_LOCATION = "battlecard_booster";
     public static BoosterPackManager INSTANCE = new BoosterPackManager();
+    /** The json files the definitions below were built from, kept to send to clients. */
+    private Map<Identifier, String> loadedJson = new LinkedHashMap<>();
     private final BoosterPackSerializer SERIALIZER = new BoosterPackSerializer();
     //the first String is the loot table that drops the booster pack, the list is the booster packs it can drop
     //The String would be an Identifier, but Maps don't properly compare them.
@@ -41,15 +41,25 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
 
     @Override
     public void reload(ResourceManager manager) {
+        apply(SyncedJsonManager.readJson(manager, RESOURCE_LOCATION));
+    }
+
+    @Override
+    public Map<Identifier, String> getLoadedJson() {
+        return loadedJson;
+    }
+
+    @Override
+    public void apply(Map<Identifier, String> json) {
+        loadedJson = json;
         lootTableInjections.clear();
         boosterPacks.clear();
         boosterPackCardList.clear();
         boosterPackScrapValue.clear();
         Battlecards.LOGGER.info("Loading booster packs.");
-        manager.findResources(RESOURCE_LOCATION, path -> path.getPath().endsWith(".json")).forEach((id,resource) -> {
-            try(InputStream stream = resource.getInputStream()) {
-                Reader reader = new InputStreamReader(stream);
-                BoosterPackData boosterPackData = SERIALIZER.read(id,new Gson().fromJson(reader, BoosterPackJsonFormat.class));
+        json.forEach((id, text) -> {
+            try {
+                BoosterPackData boosterPackData = SERIALIZER.read(id,new Gson().fromJson(text, BoosterPackJsonFormat.class));
                 boosterPacks.add(boosterPackData.id);
                 boosterPackData.sourceLootTables.forEach((sourceID, dropRates) -> {
                     List<DropRateData> boosterList = lootTableInjections.getOrDefault(sourceID, new ArrayList<>());

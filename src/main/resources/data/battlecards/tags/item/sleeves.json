@@ -2,13 +2,6 @@
   "replace": false,
   "values": [
     "battlecards:sleeve",
-    "battlecards:sleeve/penny",
-    "battlecards:sleeve/iron",
-    "battlecards:sleeve/diamond",
-    "battlecards:sleeve/netherite",
-    "battlecards:sleeve/glowstone",
-    "battlecards:sleeve/redstone",
-    "battlecards:sleeve/gold",
-    "battlecards:sleeve/emerald"
+    "battlecards:sleeve/penny"
   ]
 }

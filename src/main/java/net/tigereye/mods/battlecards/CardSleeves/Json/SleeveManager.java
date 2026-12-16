@@ -6,21 +6,22 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.Battlecards;
+import net.tigereye.mods.battlecards.Networking.SyncedJsonManager;
 import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 import net.tigereye.mods.battlecards.CardSleeves.GeneratedCardSleeve;
 import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class SleeveManager implements SimpleSynchronousResourceReloadListener {
+public class SleeveManager implements SimpleSynchronousResourceReloadListener, SyncedJsonManager {
     private static final GeneratedCardSleeve BLANK_CARD_SLEEVE = new GeneratedCardSleeve();
     private static final String RESOURCE_LOCATION = "battlecard_sleeve";
     public static SleeveManager INSTANCE = new SleeveManager();
+    /** The json files the definitions below were built from, kept to send to clients. */
+    private Map<Identifier, String> loadedJson = new LinkedHashMap<>();
     private final SleeveSerializer SERIALIZER = new SleeveSerializer();
     public static Map<Identifier, CardSleeve> GeneratedSleeves = new HashMap<>();
 
@@ -31,12 +32,22 @@ public class SleeveManager implements SimpleSynchronousResourceReloadListener {
 
     @Override
     public void reload(ResourceManager manager) {
+        apply(SyncedJsonManager.readJson(manager, RESOURCE_LOCATION));
+    }
+
+    @Override
+    public Map<Identifier, String> getLoadedJson() {
+        return loadedJson;
+    }
+
+    @Override
+    public void apply(Map<Identifier, String> json) {
+        loadedJson = json;
         GeneratedSleeves.clear();
         Battlecards.LOGGER.info("Loading sleeves.");
-        manager.findResources(RESOURCE_LOCATION, path -> path.getPath().endsWith(".json")).forEach((id,resource) -> {
-            try(InputStream stream = resource.getInputStream()) {
-                Reader reader = new InputStreamReader(stream);
-                SleeveSerializerOutput output = SERIALIZER.read(id,new Gson().fromJson(reader, SleeveJsonFormat.class));
+        json.forEach((id, text) -> {
+            try {
+                SleeveSerializerOutput output = SERIALIZER.read(id,new Gson().fromJson(text, SleeveJsonFormat.class));
                 GeneratedSleeves.put(output.id,output.sleeve);
             } catch(Exception e) {
                 Battlecards.LOGGER.error("Error occurred while loading resource json " + id.toString(), e);

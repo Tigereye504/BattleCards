@@ -7,7 +7,13 @@
     ],
     "key": {
         "I": {
-            "item": "battlecards:sleeve/diamond"
+            "fabric:type": "fabric:components",
+            "base": {
+                "item": "battlecards:sleeve"
+            },
+            "components": {
+                "battlecards:sleeve_id": "battlecards:basic_sleeves/diamond"
+            }
         },
         "#": {
             "item": "minecraft:netherite_ingot"

@@ -10,6 +10,7 @@ import net.tigereye.mods.battlecards.CardSleeves.Json.SleeveManager;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Config.BCConfig;
 import net.tigereye.mods.battlecards.PrebuiltDecks.PrebuiltDeckManager;
+import net.tigereye.mods.battlecards.Networking.DataSync;
 import net.tigereye.mods.battlecards.registration.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,11 +32,13 @@ public class Battlecards implements ModInitializer {
         BCItems.register();
         BCStatusEffects.register();
         BCLoot.register();
+        BCCriteria.register();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(CardManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(SleeveManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(BoosterPackManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(PrebuiltDeckManager.INSTANCE);
         BCListeners.register();
+        DataSync.register();
     }
 }
 

@@ -21,7 +21,6 @@ import net.tigereye.mods.battlecards.Items.CardfettiItem;
 import net.tigereye.mods.battlecards.Items.GeneratedCardItem;
 import net.tigereye.mods.battlecards.Items.sleeves.GeneratedCardSleeveItem;
 import net.tigereye.mods.battlecards.Items.sleeves.PennySleeveItem;
-import net.tigereye.mods.battlecards.Items.sleeves.SimpleCardSleeveItem;
 import net.tigereye.mods.battlecards.PrebuiltDecks.PrebuiltDeckManager;
 import net.tigereye.mods.battlecards.Recipes.PapercraftBoosterRecipe;
 import net.tigereye.mods.battlecards.Recipes.ShredCardsAndBoosterPacksRecipe;
@@ -36,15 +35,6 @@ public class BCItems {
 
     public static final Item CARD_SLEEVE = new GeneratedCardSleeveItem(new Item.Settings().maxCount(64));
     public static final Item SLEEVE_PENNY = new PennySleeveItem(new Item.Settings().maxCount(1));
-    public static final Item SLEEVE_IRON = new SimpleCardSleeveItem(new Item.Settings().maxCount(64)).DamageMultiplier(1.5f);
-    public static final Item SLEEVE_DIAMOND = new SimpleCardSleeveItem(new Item.Settings().maxCount(64)).DamageMultiplier(2f);
-    public static final Item SLEEVE_NETHERITE = new SimpleCardSleeveItem(new Item.Settings().maxCount(64)).DamageMultiplier(2.25f);
-    public static final Item SLEEVE_GLOWSTONE = new SimpleCardSleeveItem(new Item.Settings().maxCount(64))
-            .StatusEffectModifiers(1,1);
-    public static final Item SLEEVE_REDSTONE = new SimpleCardSleeveItem(new Item.Settings().maxCount(64))
-            .StatusEffectModifiers(2,0);
-    public static final Item SLEEVE_GOLD = new SimpleCardSleeveItem(new Item.Settings().maxCount(64)).ManaCostMultiplier(.5f);
-    public static final Item SLEEVE_EMERALD = new SimpleCardSleeveItem(new Item.Settings().maxCount(64)).ManaGainAdder(1);
 
     public static final SpecialRecipeSerializer<PapercraftBoosterRecipe> PAPERCRAFT_BOOSTER_RECIPE_SERIALIZER = new SpecialRecipeSerializer<>(PapercraftBoosterRecipe::new);
     public static final SpecialRecipeSerializer<ShredCardsAndBoosterPacksRecipe> SHRED_CARD_BOOSTER_PACKS_RECIPE_SERIALIZER = new SpecialRecipeSerializer<>(ShredCardsAndBoosterPacksRecipe::new);
@@ -86,13 +76,6 @@ public class BCItems {
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "deck"), DECK);
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve"), CARD_SLEEVE);
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/penny"), SLEEVE_PENNY);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/iron"), SLEEVE_IRON);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/diamond"), SLEEVE_DIAMOND);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/netherite"), SLEEVE_NETHERITE);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/glowstone"), SLEEVE_GLOWSTONE);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/redstone"), SLEEVE_REDSTONE);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/gold"), SLEEVE_GOLD);
-        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/emerald"), SLEEVE_EMERALD);
 
         Registry.register(Registries.ITEM_GROUP, Identifier.of(Battlecards.MODID,"battlecards_item_group"), BATTLECARDS_ITEM_GROUP);
 

@@ -114,10 +114,12 @@ Set `compatibilityLevel` to `JAVA_21` in both mixin configs. The access widener 
   - `icon.item` becomes `icon.id`.
   - The `inventory_changed` predicate `"items": ["battlecards:deck"]` becomes `"items": "battlecards:deck"`.
   - The `use_boosterpack`, `use_sleeve` and `gain_mana` criteria need checking against the new formats.
+  - **Done:** `use_sleeve` now uses a custom `battlecards:use_sleeve` criterion (optional `sleeve` and `card` item predicates), triggered when a sleeve is put on a card. `using_item` never fired because sleeve use is instant.
+  - **Done:** the old fixed-stat sleeve items (`sleeve/iron`, `diamond`, `netherite`, `glowstone`, `redstone`, `gold`, `emerald`) and `SimpleCardSleeveItem` are removed. The netherite sleeve recipe takes the data-driven diamond sleeve via Fabric's `fabric:components` ingredient. Prebuilt decks name data-driven sleeve ids (e.g. `battlecards:basic_sleeves/iron`). The penny sleeve stays: it removes sleeves rather than being one.
 - Loot table `blocks/cardfetti_block.json`: check the function and condition names.
 - Custom folders (`battlecard`, `battlecard_booster`, `battlecard_sleeve`, `battlecard_prebuilt`) are unaffected. The rename only applies to vanilla folders.
 - Card JSON referring to vanilla status effects, blocks and items by id still works. Run a quick audit for anything renamed since 1.20.1.
-- `datapacks/*/pack.mcmeta`: set `pack_format` 15 → 48 (or `supported_formats`). Both packs also share the description "Flare Superiority". The tutorial pack probably has a copy-paste mistake.
+- `datapacks/*/pack.mcmeta`: set `pack_format` 15 → 48 (or `supported_formats`). Both packs also shared the description "Flare Superiority", a copy-paste mistake. **Done:** they now say Infernal Incursion and Terminal Curiosity.
 
 ### 2.10 Build files
 - `gradle.properties`: set the versions in the table in section 1.
@@ -132,6 +134,8 @@ Set `compatibilityLevel` to `JAVA_21` in both mixin configs. The access widener 
 Card, sleeve, booster and prebuilt data are registered as **`SERVER_DATA` reload listeners only**, and there is **no networking**. On a dedicated server the client's `CardManager.GeneratedCards` (and the others) stay empty. The likely result is blank names and tooltips, default models, a broken creative tab, and wrong mana-cost display. Singleplayer works only because the integrated server shares statics with the client.
 
 1.21's payload API (`PayloadTypeRegistry.playS2C()` + `ServerPlayNetworking`) makes a sync packet simple. Send the definitions on join and after `/reload` (`ServerLifecycleEvents.END_DATA_PACK_RELOAD`). Card effects are not `Codec`-based, so the simplest option is to send the raw JSON strings and run them through the existing serializers on the client. **Decided:** fix this as part of the port, at step 10.
+
+**Done (step 10):** each manager implements `Networking/SyncedJsonManager`: `reload` reads the raw json files, and `apply(Map<Identifier,String>)` parses them, so the server and client share one code path. `Networking/DataSync` sends every manager's json as `battlecards:data_sync` payloads (about 64K characters each, the last one flagged) on join and after a successful `/reload`. The client (`client/Networking/ClientDataSync`) collects them and, on the last one, applies them unless it is running the integrated server (which already shares the data), then clears `ItemGroups.displayContext` so the creative tab rebuilds.
 
 ## 4. Suggested order of work
 Work on a `port/1.21.1` branch. The code won't compile until steps 1–7 are done, so the order matters more than intermediate builds.
