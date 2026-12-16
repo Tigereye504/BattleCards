@@ -115,7 +115,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         pushDrawPile(deck,drawPile);
         //for each empty slot in the hotbar, draw a card
         //I do not like how inobvious this line is, but to be clear:
-        //until drawCardToHotbar returns false, meaning it didn't find an open spot to put a new card or has no more cards to draw,
+        //until drawCardToHotbar returns false, meaning it didn't find an open spot to put a new card or the deck deactivated,
         //repeat drawCardToHotbar
         while(drawCardToHotbar(user, deck));
     }
@@ -165,7 +165,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         deck.remove(BCComponents.CARD_OWNER);
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getStack(i);
-            if(stack != deck && stack.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(stack))){
+            if(stack != deck && isDeckDrawnItem(stack, deckUUID)){
                 inv.removeStack(i);
             }
         }
@@ -226,9 +226,12 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         UUID deckUUID = getOrCreateUUID(deck);
         for (int i = inv.size()-1; i >= 0; i--) {
             ItemStack stack = inv.getStack(i);
-            if(stack != deck && stack.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(stack))){
+            if(stack != deck && isDeckDrawnItem(stack, deckUUID)){
                 inv.removeStack(i);
-                returnCard(deck,stack);
+                //duds are not real cards; they are simply redrawn on resume if the pile is still empty
+                if(!(stack.getItem() instanceof DudCardItem)) {
+                    returnCard(deck, stack);
+                }
             }
         }
         //once we have done so, we can releaseHotbar, finishing the transition to a Paused deck
@@ -264,26 +267,41 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         //drawCard
         ItemStack card = drawCard(deck);
         UUID deckUUID = getOrCreateUUID(deck);
-        //if draw card returned null, return false.
-        // also, check if any owned cards are left on the hotbar. If not, deactivate the deck.
-        if(card == null){
-            boolean deactivate = true;
-            for (int i = 0; i < HOTBAR_SIZE; i++) {
-                ItemStack item = inv.getStack(i);
-                if(item.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(item))) {
-                    deactivate = false;
-                    break;
-                }
-            }
-            if(deactivate){
-                deactivateDeck(user, deck);
-            }
+        if(card != null){
+            //place card on hotbar
+            inv.insertStack(emptySlot,card);
+            return true;
+        }
+        //the draw pile is empty, so draw a dud instead
+        inv.insertStack(emptySlot, createDud(deckUUID));
+        //if no playable owned cards are left on the hotbar, deactivate the deck
+        if(!hasPlayableCardInHotbar(inv, deckUUID)){
+            deactivateDeck(user, deck);
             return false;
         }
-
-        //place card on hotbar
-        inv.insertStack(emptySlot,card);
         return true;
+    }
+
+    private ItemStack createDud(UUID deckUUID){
+        ItemStack dud = new ItemStack(BCItems.DUD_CARD);
+        dud.set(BCComponents.CARD_OWNER, deckUUID);
+        return dud;
+    }
+
+    private boolean hasPlayableCardInHotbar(PlayerInventory inv, UUID deckUUID){
+        for (int i = 0; i < HOTBAR_SIZE; i++) {
+            ItemStack item = inv.getStack(i);
+            if(item.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(item))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True for cards and duds drawn from the deck with the given id. */
+    private static boolean isDeckDrawnItem(ItemStack stack, UUID deckUUID){
+        return (stack.getItem() instanceof BattleCardItem || stack.getItem() instanceof DudCardItem)
+                && deckUUID.equals(CardOwningItem.getOwner(stack));
     }
 
     public ItemStack drawCard(ItemStack deck){
@@ -321,7 +339,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
     protected void pushDrawPile(ItemStack deck, List<ItemStack> cards){
         List<ItemStack> drawPile = copyDrawPile(deck);
         for(ItemStack card : cards){
-            drawPile.add(0, card.copy());
+            drawPile.addFirst(card.copy());
         }
         setDrawPile(deck, drawPile);
     }
@@ -344,14 +362,14 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         if(drawPile.isEmpty()) {
             return null;
         }
-        ItemStack card = drawPile.remove(drawPile.size()-1);
+        ItemStack card = drawPile.removeLast();
         setDrawPile(deck, drawPile);
         return card;
     }
 
     @Override
     public boolean isOwnerOfCard(ItemStack owner, ItemStack card) {
-        if(!(card.getItem() instanceof BattleCardItem)){
+        if(!(card.getItem() instanceof BattleCardItem || card.getItem() instanceof DudCardItem)){
             return false;
         }
         UUID ownerUUID = CardOwningItem.getOwner(owner);

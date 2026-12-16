@@ -2,6 +2,8 @@
   "itemgroup.battlecards.battlecards": "Battlecards",
   "item.battlecards.deck": "Battlecards Deck",
   "item.battlecards.deck.decksize": "Contains %d cards",
+  "item.battlecards.dud_card": "Dud Card",
+  "item.battlecards.dud_card.tooltip": "Your deck has run dry. This card cannot be played.",
   "item.battlecards.sleeve.penny": "Penny Sleeves",
   "item.battlecards.sleeve.penny.tooltip": "Use to remove sleeves from offhand cards",
   "item.battlecards.cardfetti": "Cardfetti",

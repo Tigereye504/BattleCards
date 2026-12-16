@@ -18,6 +18,7 @@ import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Items.BattlecardsDeckItem;
 import net.tigereye.mods.battlecards.Items.BoosterPackItem;
 import net.tigereye.mods.battlecards.Items.CardfettiItem;
+import net.tigereye.mods.battlecards.Items.DudCardItem;
 import net.tigereye.mods.battlecards.Items.GeneratedCardItem;
 import net.tigereye.mods.battlecards.Items.sleeves.GeneratedCardSleeveItem;
 import net.tigereye.mods.battlecards.Items.sleeves.PennySleeveItem;
@@ -29,6 +30,7 @@ public class BCItems {
     public static final Item BATTLECARD = new GeneratedCardItem(new Item.Settings().maxCount(64));
     public static final Item BOOSTER_PACK = new BoosterPackItem(new Item.Settings().maxCount(64));
     public static final Item DECK = new BattlecardsDeckItem(new Item.Settings().maxCount(1));
+    public static final Item DUD_CARD = new DudCardItem(new Item.Settings().maxCount(1));
     public static final Item CARDFETTI = new CardfettiItem(new Item.Settings().maxCount(64));
     public static final Item CARDFETTI_BRICK = new Item(new Item.Settings().maxCount(64));
     public static final Block CARDFETTI_BLOCK = new Block(AbstractBlock.Settings.copy(Blocks.BAMBOO_PLANKS));
@@ -48,21 +50,17 @@ public class BCItems {
                 entries.add(CARDFETTI_BLOCK.asItem());
                 entries.add(DECK);
                 entries.add(SLEEVE_PENNY);
-                SleeveManager.GeneratedSleeves.keySet().stream().sorted().forEachOrdered((id) -> {
-                    entries.add(SleeveManager.generateSleeveItemstack(id));
-                });
+                SleeveManager.GeneratedSleeves.keySet().stream().sorted().forEachOrdered((id)
+                        -> entries.add(SleeveManager.generateSleeveItemstack(id)));
                 CardManager.GeneratedCards.keySet().stream().sorted().forEachOrdered((id) -> {
                     entries.add(CardManager.generateCardItemstack(id));
-                    CardManager.GeneratedCards.get(id).getVariants().forEach((varID) ->{
-                        entries.add(CardManager.generateCardItemstack(id,varID));
-                    });
+                    CardManager.GeneratedCards.get(id).getVariants().forEach((varID)
+                            -> entries.add(CardManager.generateCardItemstack(id,varID)));
                 });
-                BoosterPackManager.boosterPacks.stream().sorted().forEachOrdered((id) -> {
-                    entries.add(BoosterPackManager.generateBoosterPackItemstack(id));
-                });
-                PrebuiltDeckManager.prebuiltDecks.forEach((id,deck) ->{
-                    entries.add(deck);
-                });
+                BoosterPackManager.boosterPacks.stream().sorted().forEachOrdered((id)
+                        -> entries.add(BoosterPackManager.generateBoosterPackItemstack(id)));
+                PrebuiltDeckManager.prebuiltDecks.forEach((id,deck)
+                        -> entries.add(deck));
             }))
             .build();
 
@@ -74,6 +72,7 @@ public class BCItems {
         Registry.register(Registries.BLOCK, Identifier.of(Battlecards.MODID, "cardfetti_block"), CARDFETTI_BLOCK);
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "cardfetti_block"), new BlockItem(CARDFETTI_BLOCK, new Item.Settings()));
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "deck"), DECK);
+        Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "dud_card"), DUD_CARD);
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve"), CARD_SLEEVE);
         Registry.register(Registries.ITEM, Identifier.of(Battlecards.MODID, "sleeve/penny"), SLEEVE_PENNY);
 
