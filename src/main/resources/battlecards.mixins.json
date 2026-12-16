@@ -9,6 +9,10 @@
     "EntityMixin",
     "EntityPredicateMixin",
     "LivingEntityMixin",
+    "ScreenHandlerMixin",
+    "ServerPlayNetworkHandlerMixin",
+    "ServerPlayerEntityMixin",
+    "SlotMixin",
     "WitherEntityMixin"
   ],
   "injectors": {
