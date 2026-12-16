@@ -23,6 +23,8 @@ public class SleeveSerializer {
         }
         //output.battleCard.setID(output.id);
 
+        output.shopTier = sleeveJson.shopTier;
+
         //set modifiers
         output.sleeve.DamageMultiplier(sleeveJson.damageMultiplier)
                 .StatusEffectModifiers(sleeveJson.statusEffectDurationMultiplier, sleeveJson.statusEffectMagnitudeAdder)

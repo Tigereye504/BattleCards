@@ -7,6 +7,7 @@
     {"id": "minecraft:chests/abandoned_mineshaft", "rate": 0.125, "rolls": 16},
     {"id": "minecraft:chests/jungle_temple", "rate": 0.125, "rolls": 16}
   ],
+  "shopTier": 1,
   "commonCount": 4,
   "commonCards": [
     "battlecards:spider_pack/poison_fang",

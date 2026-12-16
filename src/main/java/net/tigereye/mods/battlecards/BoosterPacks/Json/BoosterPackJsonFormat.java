@@ -11,4 +11,5 @@ public class BoosterPackJsonFormat {
     JsonArray commonCards;
     int rareCount;
     JsonArray rareCards;
+    int shopTier = -1;
 }

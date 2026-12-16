@@ -16,6 +16,7 @@ public class BoosterPackData {
     public int rareCount;
     public Set<Identifier> commonCards;
     public Set<Identifier> rareCards;
+    public int shopTier = -1;
 
     public BoosterPackCardList getCardList(){
         BoosterPackCardList contents = new BoosterPackCardList();

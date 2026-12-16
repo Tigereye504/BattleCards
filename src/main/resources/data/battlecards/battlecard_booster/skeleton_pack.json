@@ -8,6 +8,7 @@
     {"id": "minecraft:chests/desert_pyramid", "rate": 0.125, "rolls": 8},
     {"id": "minecraft:chests/igloo_treasure", "rate": 0.125, "rolls": 16}
   ],
+  "shopTier": 0,
   "commonCount": 4,
   "commonCards": [
     "battlecards:skeleton_pack/deliver_a_message",

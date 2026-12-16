@@ -53,6 +53,7 @@ public class BoosterPackSerializer {
             }
         }
 
+        boosterPackData.shopTier = bpdJson.shopTier;
         boosterPackData.commonCount = bpdJson.commonCount;
         boosterPackData.rareCount = bpdJson.rareCount;
 

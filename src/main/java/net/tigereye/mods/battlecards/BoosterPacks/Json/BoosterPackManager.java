@@ -33,6 +33,9 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
     public static Map<String, BoosterPackCardList> boosterPackCardList = new HashMap<>();
     public static Map<String, ItemStack> boosterPackScrapValue = new HashMap<>();
     public static Set<Identifier> boosterPacks = new HashSet<>();
+    //booster packs that villagers may offer, keyed by shop tier. Packs with a negative tier are never offered.
+    public static Map<Integer, List<Identifier>> shopTiers = new HashMap<>();
+    public static final Identifier DEFAULT_SHOP_PACK = Identifier.of(Battlecards.MODID, "zombie_pack/booster_pack");
 
     @Override
     public Identifier getFabricId() {
@@ -56,6 +59,7 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
         boosterPacks.clear();
         boosterPackCardList.clear();
         boosterPackScrapValue.clear();
+        shopTiers.clear();
         Battlecards.LOGGER.info("Loading booster packs.");
         json.forEach((id, text) -> {
             try {
@@ -68,12 +72,26 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
                 });
                 boosterPackCardList.put(boosterPackData.id.toString(),boosterPackData.getCardList());
                 boosterPackScrapValue.put(boosterPackData.id.toString(),boosterPackData.scrapValue);
+                if(boosterPackData.shopTier >= 0) {
+                    shopTiers.computeIfAbsent(boosterPackData.shopTier, k -> new ArrayList<>()).add(boosterPackData.id);
+                }
 
             } catch(Exception e) {
                 Battlecards.LOGGER.error("Error occurred while loading resource json " + id.toString(), e);
             }
         });
+        //sort so the same random roll picks the same pack regardless of load order
+        shopTiers.values().forEach(list -> list.sort(Identifier::compareTo));
         Battlecards.LOGGER.info("Loaded "+ boosterPacks.size()+" booster packs.");
+    }
+
+    /** Picks a random booster pack of the given shop tier, or the zombie pack if there are none. */
+    public static Identifier getRandomShopPack(int tier, Random random){
+        List<Identifier> options = shopTiers.get(tier);
+        if(options == null || options.isEmpty()){
+            return DEFAULT_SHOP_PACK;
+        }
+        return options.get(random.nextInt(options.size()));
     }
 
     public static boolean hasEntry(Identifier id){
@@ -126,12 +144,12 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
         int i = 0;
         Iterator<Identifier> iter = cardSet.iterator();
         while(iter.hasNext() && !picks.isEmpty()){
-            if (i == picks.get(0)) {
+            if (i == picks.getFirst()) {
                 Identifier cardID = iter.next();
                 do {
-                    picks.remove(0);
+                    picks.removeFirst();
                     chosenCards.add(CardManager.generateCardItemstack(cardID,luck,random));
-                } while (!picks.isEmpty() && i == picks.get(0));
+                } while (!picks.isEmpty() && i == picks.getFirst());
             }
             else{
                 iter.next();

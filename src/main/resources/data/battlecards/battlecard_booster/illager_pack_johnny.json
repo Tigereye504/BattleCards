@@ -5,6 +5,7 @@
     {"id":"minecraft:entities/ravager","rate": 0.3,"lootingRate": 0.1},
     {"id": "minecraft:chests/pillager_outpost", "rate": 0.125, "rolls": 16}
   ],
+  "shopTier": 2,
   "commonCount": 4,
   "commonCards": [
     "battlecards:illager_pack/johnny/blood_for_blood",

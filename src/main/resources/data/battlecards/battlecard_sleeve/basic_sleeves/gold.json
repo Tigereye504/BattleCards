@@ -1,4 +1,5 @@
 {
   "id": "battlecards:basic_sleeves/gold",
+  "shopTier": 1,
   "manaCostMultiplier": 0.5
 }

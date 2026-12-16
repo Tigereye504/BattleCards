@@ -12,4 +12,5 @@ public class SleeveJsonFormat {
     float manaCostMultiplier = 1;
     JsonArray quickEffects;
     JsonArray chargeEffects;
+    int shopTier = -1;
 }

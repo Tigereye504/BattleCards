@@ -1,4 +1,5 @@
 {
   "id": "battlecards:basic_sleeves/iron",
+  "shopTier": 0,
   "damageMultiplier": 1.5
 }
