@@ -4,9 +4,12 @@
   "package": "net.tigereye.mods.battlecards.Mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ArmadilloEntityMixin",
     "CobwebBlockMixin",
     "EntityMixin",
-    "LivingEntityMixin"
+    "EntityPredicateMixin",
+    "LivingEntityMixin",
+    "WitherEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

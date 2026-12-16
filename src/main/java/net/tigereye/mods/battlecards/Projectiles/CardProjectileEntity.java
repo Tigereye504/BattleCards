@@ -3,10 +3,12 @@ package net.tigereye.mods.battlecards.Projectiles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -15,6 +17,9 @@ import net.tigereye.mods.battlecards.CardEffects.context.CardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
+import net.tigereye.mods.battlecards.Components.CardData;
+import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCEntities;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
@@ -24,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CardProjectileEntity extends PersistentProjectileEntity implements BCProjectileEntity {
+    /** The card the renderer draws, synced so clients see the thrower's card (art variant and sleeve included). */
+    private static final TrackedData<ItemStack> DISPLAY_STACK = DataTracker.registerData(CardProjectileEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
 
     PersistentCardEffectContext pContext;
     CardEffectContext context;
@@ -50,6 +57,7 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
 
     public CardProjectileEntity(PersistentCardEffectContext pContext, CardEffectContext context, World world, double x, double y, double z) {
         super(BCEntities.CardProjectileEntityType, x, y, z, world, createDisplayStack(pContext), null);
+        this.dataTracker.set(DISPLAY_STACK, getItemStack().copy());
         this.pContext = pContext;
         this.context = context;
         setOwner(pContext.user);
@@ -123,13 +131,45 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
         }
     }
 
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(DISPLAY_STACK, ItemStack.EMPTY);
+    }
+
+    /** A single card showing the thrown card's id, art variant and sleeve. */
     private static ItemStack createDisplayStack(PersistentCardEffectContext pContext) {
-        return CardManager.generateCardItemstack(pContext != null ? pContext.card.getID() : Identifier.of(""));
+        if (pContext == null || pContext.card == null) {
+            return new ItemStack(BCItems.BATTLECARD);
+        }
+        ItemStack display;
+        CardData cardData = pContext.cardItem != null ? pContext.cardItem.get(BCComponents.CARD) : null;
+        if (cardData != null) {
+            display = new ItemStack(BCItems.BATTLECARD);
+            display.set(BCComponents.CARD, cardData);
+        } else {
+            display = CardManager.generateCardItemstack(pContext.card.getID());
+        }
+        if (pContext.cardItem != null) {
+            ItemStack sleeve = BattleCardItem.getSleeve(pContext.cardItem);
+            if (!sleeve.isEmpty()) {
+                display.set(BCComponents.CARD_SLEEVE, sleeve);
+            }
+        }
+        return display;
     }
 
     /** The card stack the renderer draws for this projectile. */
     public ItemStack getDisplayStack() {
-        return createDisplayStack(pContext);
+        ItemStack display = this.dataTracker.get(DISPLAY_STACK);
+        return display.isEmpty() ? getDefaultItemStack() : display;
+    }
+
+    /** Also called when loading from NBT; keeps the synced display stack in step with the saved item. */
+    @Override
+    protected void setStack(ItemStack stack) {
+        super.setStack(stack);
+        this.dataTracker.set(DISPLAY_STACK, getItemStack().copy());
     }
 
     @Override
@@ -139,7 +179,7 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
 
     @Override
     protected ItemStack asItemStack() {
-        return getDisplayStack();
+        return getDisplayStack().copy();
     }
 
     @Override

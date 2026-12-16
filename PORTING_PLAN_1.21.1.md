@@ -153,6 +153,11 @@ Work on a `port/1.21.1` branch. The code won't compile until steps 1–7 are don
 11. **Full test pass** (section 5).
 12. *(Low priority, after everything else)*
     - Undeath extras: smite vulnerability and undead-friendly mob behaviour.
+    - **Done (step 12):** Undeath (`StatusEffects/Undeath`) now makes an entity count as undead:
+        - It counts as `#minecraft:undead`, `#minecraft:sensitive_to_smite` and `#minecraft:wither_friends` where vanilla checks those tags against an entity: entity predicates, so Smite's bonus damage (`EntityPredicateMixin`), Wither targeting (`WitherEntityMixin`; the Wither's damage immunity to friends is deliberately left alone) and armadillos rolling up (`ArmadilloEntityMixin`).
+        - It grants immunity to poison and regeneration, and clears them when applied. This is a HEAD inject on `canHaveStatusEffect`, because vanilla's own check there compares a `StatusEffectInstance` to a `RegistryEntry` and never matches in 1.21.1.
+        - Hostile undead mobs (`Monster` + `#undead`) won't target it unless it attacked them, via a HEAD inject on `LivingEntity.canTarget`. A mob remembers the last entity that attacked it (`setAttacker`) for its lifetime; this isn't saved. A mob already chasing the entity drops it when Undeath is applied. Mobs called in by group revenge don't join in unless attacked themselves.
+    - **Done (step 12):** `CardProjectileEntity` syncs a `DISPLAY_STACK` tracked item (card id, art variant and sleeve) that the renderer draws.
     - Card projectiles show the art of the card that threw them. Today the client builds the projectile without the card's context, so it always draws the blank card. Fix: sync the card id (and variant) to the client, e.g. as a tracked data field on `CardProjectileEntity`, and have `getDisplayStack()` use it.
 
 ## 5. Test checklist (`runClient`, plus `runServer` with a second client for multiplayer)

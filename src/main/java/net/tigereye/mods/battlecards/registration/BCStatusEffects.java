@@ -48,8 +48,7 @@ public class BCStatusEffects {
     public static final RegistryEntry<StatusEffect> MULTISHOT = register("multishot", new Multishot());
     public static final RegistryEntry<StatusEffect> ON_FIRE = register("on_fire", new OnFire());
     public static final RegistryEntry<StatusEffect> OVERDRAW = register("overdraw", new Overdraw());
-    public static final RegistryEntry<StatusEffect> UNDEATH = register("undeath",
-            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xAAAAAA));
+    public static final RegistryEntry<StatusEffect> UNDEATH = register("undeath", new Undeath());
     public static final RegistryEntry<StatusEffect> UNDYING = register("undying", new Undying());
     public static final RegistryEntry<StatusEffect> WEBWALKING = register("webwalking",
             new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xDDDDDD));
