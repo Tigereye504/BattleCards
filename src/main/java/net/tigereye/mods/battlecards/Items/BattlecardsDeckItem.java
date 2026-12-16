@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
+import net.tigereye.mods.battlecards.Util.HotbarLock;
 import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
@@ -137,6 +138,14 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
         if(hotbarPosition != -1) {
             inventory.setStack(8, deck);
         }
+        //the offhand is stashed and locked along with the hotbar, and filled with a dud, unless the deck is held there
+        ItemStack offhand = user.getOffHandStack();
+        if(offhand != deck) {
+            if(!offhand.isEmpty()) {
+                deck.set(BCComponents.OFFHAND_STORAGE, offhand.copy());
+            }
+            user.setStackInHand(Hand.OFF_HAND, createDud(getOrCreateUUID(deck)));
+        }
     }
 
     private void swapMana(PlayerEntity user, ItemStack deck){
@@ -156,6 +165,21 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
                     600, 200, storedMana - 1, false, false, false));
         }
         deck.remove(BCComponents.MANA_STORAGE);
+    }
+
+    /**
+     * Deactivates every active deck in the player's inventory, e.g. on death, so temporary cards and duds
+     * are destroyed and the stashed hotbar is restored before the inventory is dropped or kept.
+     */
+    public static void deactivateActiveDecks(PlayerEntity user) {
+        PlayerInventory inv = user.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = inv.getStack(i);
+            //deactivating moves the deck back to its old slot, but it is no longer active if visited again
+            if (stack.getItem() instanceof BattlecardsDeckItem deckItem && HotbarLock.isActiveDeck(stack)) {
+                deckItem.deactivateDeck(user, stack);
+            }
+        }
     }
 
     private void deactivateDeck(PlayerEntity user, ItemStack deck) {
@@ -215,6 +239,17 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwn
                 user.dropItem(inventory.removeStack(oldDeckPosition), true);
             }
             inventory.setStack(oldDeckPosition, deck);
+        }
+        //the offhand dud has already been removed along with the other deck-owned items
+        ItemStack storedOffhand = deck.get(BCComponents.OFFHAND_STORAGE);
+        if (storedOffhand != null) {
+            ItemStack item = storedOffhand.copy();
+            if (user.getOffHandStack().isEmpty()) {
+                user.setStackInHand(Hand.OFF_HAND, item);
+            } else if (!inventory.insertStack(item)) {
+                user.dropItem(item, true);
+            }
+            deck.remove(BCComponents.OFFHAND_STORAGE);
         }
     }
 

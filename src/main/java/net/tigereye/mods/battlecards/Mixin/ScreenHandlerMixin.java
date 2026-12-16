@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.Mixin;
 
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Ignores any click on a locked slot (which also stops item-specific click handling, such as adding cards to
- * the active deck), and number-key / offhand swaps that would write directly into a locked hotbar slot.
+ * the active deck), and number-key / offhand swaps that would write directly into a locked hotbar or offhand slot.
  * Runs identically on client and server, so the client's prediction matches.
  */
 @Mixin(ScreenHandler.class)
@@ -34,8 +35,8 @@ public abstract class ScreenHandlerMixin {
         }
         if(actionType == SlotActionType.SWAP && HotbarLock.isHotbarLocked(player)){
             boolean hotbarTarget = button >= 0 && button < BattlecardsDeckItem.HOTBAR_SIZE;
-            boolean deckInOffhand = button == 40 && HotbarLock.isActiveDeck(player.getOffHandStack());
-            if(hotbarTarget || deckInOffhand){
+            boolean offhandTarget = button == PlayerInventory.OFF_HAND_SLOT;
+            if(hotbarTarget || offhandTarget){
                 ci.cancel();
             }
         }

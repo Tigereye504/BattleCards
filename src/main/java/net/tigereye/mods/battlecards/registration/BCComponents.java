@@ -64,6 +64,10 @@ public class BCComponents {
             .codec(ItemStack.OPTIONAL_CODEC.listOf())
             .packetCodec(ItemStack.OPTIONAL_PACKET_CODEC.collect(PacketCodecs.toList())));
 
+    /** The player's offhand item, stashed while a deck is active. Absent if the offhand was empty or held the deck. */
+    public static final ComponentType<ItemStack> OFFHAND_STORAGE = register("offhand_storage", builder -> builder
+            .codec(ItemStack.CODEC).packetCodec(ItemStack.PACKET_CODEC));
+
     /** The hotbar slot the deck occupied when activated, or -1. */
     public static final ComponentType<Integer> HOTBAR_POSITION = register("hotbar_position", builder -> builder
             .codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));

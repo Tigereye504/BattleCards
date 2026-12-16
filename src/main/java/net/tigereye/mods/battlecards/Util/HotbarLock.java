@@ -8,7 +8,7 @@ import net.tigereye.mods.battlecards.Items.BattlecardsDeckItem;
 import net.tigereye.mods.battlecards.registration.BCComponents;
 
 /**
- * While a deck is active (it has stashed the hotbar), the hotbar belongs to the deck:
+ * While a deck is active (it has stashed the hotbar and offhand), both belong to the deck:
  * nothing may be moved into or out of it, and the active deck itself may not be moved.
  * Every check here works on both client and server, since the deck's components are synced.
  */
@@ -33,12 +33,14 @@ public final class HotbarLock {
         return false;
     }
 
-    /** True if the given slot is a hotbar slot (or holds the active deck) of a player whose hotbar is locked. */
+    /** True if the given slot is a hotbar or offhand slot (or holds the active deck) of a player whose hotbar is locked. */
     public static boolean isSlotLocked(Slot slot){
         if(!(slot.inventory instanceof PlayerInventory inv)){
             return false;
         }
-        boolean guarded = slot.getIndex() < BattlecardsDeckItem.HOTBAR_SIZE || isActiveDeck(slot.getStack());
+        int index = slot.getIndex();
+        boolean guarded = index < BattlecardsDeckItem.HOTBAR_SIZE || index == PlayerInventory.OFF_HAND_SLOT
+                || isActiveDeck(slot.getStack());
         return guarded && isHotbarLocked(inv.player);
     }
 }
