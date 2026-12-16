@@ -1,9 +1,10 @@
 package net.tigereye.mods.battlecards.CardEffects.blockEffects;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
@@ -75,10 +76,10 @@ public class ReplaceBlockEffect implements CardEffect, CardTooltipNester {
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         tooltip.add(Text.literal(" ".repeat(depth)).append(
                 Text.translatable("card.battlecards.tooltip.replace_block",
-                        maxBlastRes.appendInlineTooltip(world,tooltip,tooltipContext).getString(),
+                        maxBlastRes.appendInlineTooltip(context, tooltip, tooltipType).getString(),
                         Text.translatable(block.getBlock().getTranslationKey()))));
     }
 
@@ -88,7 +89,7 @@ public class ReplaceBlockEffect implements CardEffect, CardTooltipNester {
 
             ReplaceBlockEffect output = new ReplaceBlockEffect();
             output.maxBlastRes = CardSerializer.readOrDefaultScalar(id,"maxBlastRes",entry,0);
-            output.block = Registries.BLOCK.get(new Identifier(
+            output.block = Registries.BLOCK.get(Identifier.of(
                     CardSerializer.readOrDefaultString(id, "block",entry,"minecraft:dirt")))
                     .getDefaultState();
             output.duration = CardSerializer.readOrDefaultScalar(id,"duration",entry,0);

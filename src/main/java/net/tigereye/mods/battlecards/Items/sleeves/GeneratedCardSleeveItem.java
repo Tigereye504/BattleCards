@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.Items.sleeves;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
@@ -83,30 +84,25 @@ public class GeneratedCardSleeveItem extends CardSleeveItem{
 
     @Override
     public Text getName(ItemStack stack) {
-        if(stack.hasNbt()) {
-            String sleeveID = stack.getNbt().getString(SleeveManager.ID_KEY);
-            if(sleeveID != null) {
-                String[] splitID = sleeveID.split(":",2);
-                if(splitID.length > 1) {
-                    return Text.translatable("sleeve." + splitID[0] + "." + splitID[1]);
-                }
-            }
+        Identifier sleeveID = SleeveManager.getSleeveID(stack);
+        if(sleeveID != null) {
+            return Text.translatable("sleeve." + sleeveID.getNamespace() + "." + sleeveID.getPath());
         }
         return Text.translatable("card.battlecards.blank");
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         CardSleeve sleeve = getCardSleeve(stack);
         if(sleeve != null){
-            sleeve.appendTooltip(stack, world, tooltip, context);
+            sleeve.appendTooltip(stack, context, tooltip, tooltipType);
         }
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, tooltipType);
     }
 
     private CardSleeve getCardSleeve(ItemStack stack){
-        if(stack.hasNbt()) {
-            Identifier sleeveID = new Identifier(stack.getNbt().getString(SleeveManager.ID_KEY));
+        Identifier sleeveID = SleeveManager.getSleeveID(stack);
+        if(sleeveID != null) {
             return SleeveManager.getEntry(sleeveID);
         }
         return null;

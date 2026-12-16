@@ -1,37 +1,37 @@
 {
   "parent": "battlecards:root",
   "criteria": {
-    "use_booster_pack": {
+    "find_deck": {
       "conditions": {
         "items": [
           {
             "items": [
-              "battlecards:booster_pack"
+              "battlecards:deck"
             ]
           }
         ]
       },
-      "trigger": "minecraft:using_item"
+      "trigger": "minecraft:inventory_changed"
     }
   },
   "display": {
-    "announce_to_chat": false,
+    "announce_to_chat": true,
     "description": {
-      "text": "Use a booster pack.\n\nCards primarily come from booster packs, which can be found by exploration or violence."
+      "text": "Find or craft a Deck.\n\nCards outside of a deck can be used, but have long cooldowns and high mana costs."
     },
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "battlecards:booster_pack"
+      "id": "battlecards:deck"
     },
     "show_toast": true,
     "title": {
-      "text": "The Source"
+      "text": "The Vessel"
     }
   },
   "requirements": [
     [
-      "use_booster_pack"
+      "find_deck"
     ]
   ]
 }

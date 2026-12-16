@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.entityEffects;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -72,16 +73,16 @@ public class DamageEffect implements CardEffect, CardTooltipNester {
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         tooltip.add(Text.literal(" ".repeat(depth)).append(
-                Text.translatable("card.battlecards.tooltip.damage",damage.appendInlineTooltip(world,tooltip,tooltipContext).getString(),
+                Text.translatable("card.battlecards.tooltip.damage",damage.appendInlineTooltip(context, tooltip, tooltipType).getString(),
                         (scalingDamage.equals(ConstantScalarEffect.ZERO)  ? "" : (" + "+scalingDamage+"X")))));
         if(!afterDamageEffects.isEmpty()){
             tooltip.add(Text.literal(" ".repeat(depth)).append(
                     Text.translatable("card.battlecards.tooltip.after_damage")));
             for(CardEffect effect : afterDamageEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }
@@ -105,7 +106,7 @@ public class DamageEffect implements CardEffect, CardTooltipNester {
             DamageEffect output = new DamageEffect();
             output.scalingDamage = CardSerializer.readOrDefaultScalar(id,"scalingAmount",entry,0);
             output.damage = CardSerializer.readOrDefaultScalar(id,"amount",entry,0);
-            output.damageType = RegistryKey.of(RegistryKeys.DAMAGE_TYPE,new Identifier(
+            output.damageType = RegistryKey.of(RegistryKeys.DAMAGE_TYPE,Identifier.of(
                     CardSerializer.readOrDefaultString(id,"damageType",entry,"")));
             output.afterDamageEffects = CardSerializer.readCardEffects(id, "afterDamage",entry);
 

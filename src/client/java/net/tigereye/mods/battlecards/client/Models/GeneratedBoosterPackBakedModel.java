@@ -18,7 +18,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.tigereye.mods.battlecards.Battlecards;
-import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 public class GeneratedBoosterPackBakedModel implements FabricBakedModel, BakedModel {
 
     private static final SpriteIdentifier DEFAULT_SPRITE_ID = new SpriteIdentifier(PlayerScreenHandler.EMPTY_OFFHAND_ARMOR_SLOT,Identifier.of(Battlecards.MODID,"item/booster_pack"));
-    private static final Identifier DEFAULT_MODEL_ID = new Identifier(Battlecards.MODID,"battlecard/booster_pack");
+    private static final Identifier DEFAULT_MODEL_ID = Identifier.of(Battlecards.MODID,"battlecard/booster_pack");
     private static ModelTransformation transformation;
     public GeneratedBoosterPackBakedModel() {
 
@@ -35,9 +35,9 @@ public class GeneratedBoosterPackBakedModel implements FabricBakedModel, BakedMo
 
     @Override
     public void emitItemQuads(ItemStack stack, Supplier<Random> randomSupplier, RenderContext context) {
-        if(stack.hasNbt()) {
-            Identifier packID = new Identifier(stack.getNbt().getString(BoosterPackManager.ID_KEY));
-            Identifier modifiedPackID = new Identifier(packID.getNamespace(),"battlecard/"+packID.getPath());
+        Identifier packID = stack.get(BCComponents.BOOSTER_PACK);
+        if(packID != null) {
+            Identifier modifiedPackID = Identifier.of(packID.getNamespace(),"battlecard/"+packID.getPath());
             BakedModel model = MinecraftClient.getInstance().getItemRenderer().getModels().getModelManager().getModel(modifiedPackID);
             if (model == null) {
                 model = MinecraftClient.getInstance().getItemRenderer().getModels().getModelManager().getModel(DEFAULT_MODEL_ID);

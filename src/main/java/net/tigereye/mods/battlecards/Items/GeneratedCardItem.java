@@ -1,26 +1,25 @@
 package net.tigereye.mods.battlecards.Items;
 
+import net.minecraft.item.tooltip.TooltipType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
-import net.tigereye.mods.battlecards.CardEffects.RetainCardEffect;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Events.CardManaCostCallback;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 
 import java.util.List;
 
@@ -39,7 +38,7 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 5;
     }
 
@@ -67,7 +66,7 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
             }
         }
         //remove lingering 'retain' tag'. Consider moving this to a general 'aftercardplay' event
-        stack.removeSubNbt(RetainCardEffect.RETAIN_NBTKEY);
+        stack.remove(BCComponents.RETAIN);
     }
 
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
@@ -145,38 +144,26 @@ public class GeneratedCardItem extends Item implements BattleCardItem {
 
     @Override
     public Text getName(ItemStack stack) {
-        if(stack.hasNbt()) {
-            String cardID = stack.getNbt().getString(CardManager.ID_KEY);
-            if(cardID != null) {
-                String[] splitID = cardID.split(":",2);
-                if(splitID.length > 1) {
-                    return Text.translatable("card." + splitID[0] + "." + splitID[1]);
-                }
-            }
+        Identifier cardID = CardManager.getCardID(stack);
+        if(cardID != null) {
+            return Text.translatable("card." + cardID.getNamespace() + "." + cardID.getPath());
         }
         return Text.translatable("card.battlecards.blank");
     }
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack itemStack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         ItemStack sleeve = BattleCardItem.getSleeve(itemStack);
-        sleeve.getItem().appendTooltip(sleeve,world,tooltip,tooltipContext);
+        sleeve.getItem().appendTooltip(sleeve, context, tooltip, tooltipType);
 
-        Identifier cardID;
-        if(itemStack.hasNbt()) {
-            cardID = new Identifier(itemStack.getNbt().getString(CardManager.ID_KEY));
-        }
-        else{
-            cardID = null;
-        }
-        BattleCard card = CardManager.getEntry(cardID);
-        card.appendTooltip(itemStack,world,tooltip,tooltipContext);
+        BattleCard card = CardManager.getEntry(CardManager.getCardID(itemStack));
+        card.appendTooltip(itemStack, context, tooltip, tooltipType);
     }
 
     private BattleCard getCard(ItemStack stack){
-        if(stack.hasNbt()) {
-            Identifier cardID = new Identifier(stack.getNbt().getString(CardManager.ID_KEY));
+        Identifier cardID = CardManager.getCardID(stack);
+        if(cardID != null) {
             return CardManager.getEntry(cardID);
         }
         return null;

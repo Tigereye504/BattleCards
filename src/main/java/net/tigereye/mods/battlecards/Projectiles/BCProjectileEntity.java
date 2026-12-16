@@ -25,5 +25,4 @@ public interface BCProjectileEntity {
     default void applyOnCollisionEffects(HitResult hitResult){}
     default void applyOnTickEffects(EntityHitResult entityHitResult){}
 
-    default float getGravity(){return 0.05f;}
 }

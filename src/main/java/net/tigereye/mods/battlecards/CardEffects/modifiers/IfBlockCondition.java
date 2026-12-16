@@ -1,8 +1,9 @@
 package net.tigereye.mods.battlecards.CardEffects.modifiers;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
 import net.minecraft.block.Block;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -67,13 +68,13 @@ public class IfBlockCondition implements CardEffect, CardTooltipNester {
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(!effects.isEmpty() && !block.isEmpty()) {
             tooltip.add(Text.literal(" ".repeat(depth)).append(
                     Text.translatable("card.battlecards.tooltip.if_block",block.get(0).getName())));
             for (CardEffect effect : effects) {
                 if (effect instanceof CardTooltipNester nester) {
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth + 1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth + 1);
                 }
             }
         }
@@ -83,7 +84,7 @@ public class IfBlockCondition implements CardEffect, CardTooltipNester {
                             block.isEmpty() ? block.get(0).getName() : "")));
             for (CardEffect effect : falseEffects) {
                 if (effect instanceof CardTooltipNester nester) {
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth + 1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth + 1);
                 }
             }
         }

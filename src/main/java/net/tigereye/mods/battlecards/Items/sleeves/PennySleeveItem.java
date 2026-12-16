@@ -1,8 +1,8 @@
 package net.tigereye.mods.battlecards.Items.sleeves;
 
+import net.minecraft.item.tooltip.TooltipType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,8 +32,8 @@ public class PennySleeveItem extends Item{
                 return TypedActionResult.pass(sleeveItemStack);
             }
             ItemStack oldSleeves = BattleCardItem.getSleeve(cardItemStack);
-            oldSleeves.setCount(cardItemStack.getCount());
-            if(oldSleeves != ItemStack.EMPTY){
+            if(!oldSleeves.isEmpty()){
+                oldSleeves.setCount(cardItemStack.getCount());
                 if(!user.giveItemStack(oldSleeves)){
                     user.dropItem(oldSleeves,true);
                 }
@@ -46,7 +46,7 @@ public class PennySleeveItem extends Item{
 
     @Override
     @Environment(EnvType.CLIENT)
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack itemStack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         tooltip.add(Text.translatable("item.battlecards.sleeve.penny.tooltip"));
     }
 }

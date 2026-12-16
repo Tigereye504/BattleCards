@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.delivery;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -155,14 +156,14 @@ public class ThrowCardEffect implements CardEffect, CardTooltipNester {
         cardProjectileEntity.addEffectsOnTick(onTickEffects);
         cardProjectileEntity.addEffectsOnSpawn(onSpawnEffects);
         cardProjectileEntity.gravity = params.gravity;
-        cardProjectileEntity.setPierceLevel((byte) params.piercing);
+        cardProjectileEntity.setPierceLevel((byte) params.piercing); //made accessible by battlecards.accesswidener
         newContext.target = null;
         newContext.trackedEntity = cardProjectileEntity;
         return cardProjectileEntity;
     }
 
     @Override
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         tooltip.add(Text.literal(" ".repeat(depth)).append(
                 Text.translatable("card.battlecards.tooltip.throw_card")));
         if(!onEntityHitEffects.isEmpty()){
@@ -170,7 +171,7 @@ public class ThrowCardEffect implements CardEffect, CardTooltipNester {
                     Text.translatable("card.battlecards.tooltip.on_hit")));
             for(CardEffect effect : onEntityHitEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }
@@ -179,7 +180,7 @@ public class ThrowCardEffect implements CardEffect, CardTooltipNester {
                     Text.translatable("card.battlecards.tooltip.on_collision")));
             for(CardEffect effect : onCollisionEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }
@@ -188,7 +189,7 @@ public class ThrowCardEffect implements CardEffect, CardTooltipNester {
                     Text.translatable("card.battlecards.tooltip.on_spawn")));
             for(CardEffect effect : onSpawnEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }
@@ -197,7 +198,7 @@ public class ThrowCardEffect implements CardEffect, CardTooltipNester {
                     Text.translatable("card.battlecards.tooltip.on_tick")));
             for(CardEffect effect : onTickEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }

@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.CardSleeves;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
@@ -111,5 +112,5 @@ public interface CardSleeve {
         }
     }
 
-    default void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context){}
+    default void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType){}
 }

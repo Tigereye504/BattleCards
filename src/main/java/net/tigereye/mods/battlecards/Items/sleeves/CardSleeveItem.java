@@ -28,7 +28,7 @@ public abstract class CardSleeveItem extends Item implements CardSleeve {
             }
             int sleevesToApply = Math.min(sleeveItemStack.getCount(), cardItemStack.getCount());
             ItemStack oldSleeves = BattleCardItem.getSleeve(cardItemStack);
-            if(oldSleeves != ItemStack.EMPTY){
+            if(!oldSleeves.isEmpty()){
                 oldSleeves.setCount(sleevesToApply);
                 if(!user.giveItemStack(oldSleeves)){
                     user.dropItem(oldSleeves,true);

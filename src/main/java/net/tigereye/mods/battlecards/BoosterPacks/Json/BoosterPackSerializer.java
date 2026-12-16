@@ -25,7 +25,7 @@ public class BoosterPackSerializer {
             Battlecards.LOGGER.warn("Booster Pack " + id + " has no sourceLootTable entry");
         }
 
-        Identifier boosterPackID = new Identifier(bpdJson.id);
+        Identifier boosterPackID = Identifier.of(bpdJson.id);
         BoosterPackData boosterPackData = new BoosterPackData();
         boosterPackData.id = boosterPackID;
 
@@ -63,7 +63,7 @@ public class BoosterPackSerializer {
                     bpdJson.commonCards) {
                 ++i;
                 try {
-                    boosterPackData.commonCards.add(new Identifier(entry.getAsString()));
+                    boosterPackData.commonCards.add(Identifier.of(entry.getAsString()));
                 } catch (Exception e) {
                     Battlecards.LOGGER.error("Error parsing common card identifier {} in {}", i, id.toString());
                 }
@@ -77,7 +77,7 @@ public class BoosterPackSerializer {
                     bpdJson.rareCards) {
                 ++i;
                 try {
-                    boosterPackData.rareCards.add(new Identifier(entry.getAsString()));
+                    boosterPackData.rareCards.add(Identifier.of(entry.getAsString()));
                 } catch (Exception e) {
                     Battlecards.LOGGER.error("Error parsing rare card identifier {} in {}", i, id.toString());
                 }

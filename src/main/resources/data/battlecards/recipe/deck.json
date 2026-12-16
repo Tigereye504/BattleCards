@@ -10,7 +10,7 @@
         }
     },
     "result": {
-        "item": "battlecards:deck",
+        "id": "battlecards:deck",
         "count": 1
     }
 }

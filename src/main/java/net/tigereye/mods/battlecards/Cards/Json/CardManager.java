@@ -3,13 +3,14 @@ package net.tigereye.mods.battlecards.Cards.Json;
 import com.google.gson.Gson;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.Cards.BattleCard;
 import net.tigereye.mods.battlecards.Cards.BlankBattleCard;
+import net.tigereye.mods.battlecards.Components.CardData;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 
 import java.io.InputStream;
@@ -18,18 +19,17 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class CardManager implements SimpleSynchronousResourceReloadListener {
     private static final String RESOURCE_LOCATION = "battlecard";
-    public static final String ID_KEY = "battlecard";
-    public static final String VARIANT_KEY = "battlecard_variant";
     public static CardManager INSTANCE = new CardManager();
     private final CardSerializer SERIALIZER = new CardSerializer();
     public static Map<Identifier, BattleCard> GeneratedCards = new HashMap<>();
 
     @Override
     public Identifier getFabricId() {
-        return new Identifier(Battlecards.MODID, RESOURCE_LOCATION);
+        return Identifier.of(Battlecards.MODID, RESOURCE_LOCATION);
     }
 
     @Override
@@ -73,16 +73,16 @@ public class CardManager implements SimpleSynchronousResourceReloadListener {
         return GeneratedCards.getOrDefault(id,new BlankBattleCard());
     }
 
-    public static BattleCard readNBTBattleCard(ItemStack itemStack) {
-        return readNBTBattleCard(itemStack.getNbt());
+    /** Returns the card id stored on a stack, or null if it has none. */
+    public static Identifier getCardID(ItemStack itemStack) {
+        CardData data = itemStack.get(BCComponents.CARD);
+        return data != null ? data.id() : null;
     }
 
-    public static BattleCard readNBTBattleCard(NbtCompound nbt) {
-        if(nbt != null) {
-            Identifier cardID = new Identifier(nbt.getString(ID_KEY));
-            if(hasEntry(cardID)) {
-                return getEntry(cardID);
-            }
+    public static BattleCard readBattleCard(ItemStack itemStack) {
+        Identifier cardID = getCardID(itemStack);
+        if(cardID != null && hasEntry(cardID)) {
+            return getEntry(cardID);
         }
         return new BlankBattleCard();
     }
@@ -106,11 +106,7 @@ public class CardManager implements SimpleSynchronousResourceReloadListener {
     public static ItemStack generateCardItemstack(Identifier id, Identifier varID){
         ItemStack stack = new ItemStack(BCItems.BATTLECARD);
         if(id != null) {
-            NbtCompound nbt = stack.getOrCreateNbt();
-            nbt.putString(ID_KEY, id.toString());
-            if (varID != null) {
-                nbt.putString(VARIANT_KEY, varID.toString());
-            }
+            stack.set(BCComponents.CARD, new CardData(id, Optional.ofNullable(varID)));
         }
         return stack;
     }

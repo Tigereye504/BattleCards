@@ -1,7 +1,6 @@
 package net.tigereye.mods.battlecards.StatusEffects;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectCategory;
 
@@ -15,8 +14,10 @@ public class HighStep extends BCStatusEffect{
         return false;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {}
+    @Override
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
+        return true;
+    }
 
-    //step assistance implemented via client mixin.
-    //TODO: once updated to newer MC, instead use Step Height attribute
+    //step assistance is a GENERIC_STEP_HEIGHT attribute modifier, added where this effect is registered (BCStatusEffects)
 }

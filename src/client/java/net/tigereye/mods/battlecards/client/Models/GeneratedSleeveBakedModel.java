@@ -27,7 +27,7 @@ import java.util.function.Supplier;
 public class GeneratedSleeveBakedModel implements FabricBakedModel, BakedModel {
 
     private static final SpriteIdentifier DEFAULT_SPRITE_ID = new SpriteIdentifier(PlayerScreenHandler.EMPTY_OFFHAND_ARMOR_SLOT,Identifier.of(Battlecards.MODID,"item/sleeve/penny"));
-    private static final Identifier DEFAULT_MODEL_ID = new Identifier(Battlecards.MODID,"battlecard/card_sleeve");
+    private static final Identifier DEFAULT_MODEL_ID = Identifier.of(Battlecards.MODID,"battlecard/card_sleeve");
     private static ModelTransformation transformation;
     public GeneratedSleeveBakedModel() {
 
@@ -35,9 +35,9 @@ public class GeneratedSleeveBakedModel implements FabricBakedModel, BakedModel {
 
     @Override
     public void emitItemQuads(ItemStack stack, Supplier<Random> randomSupplier, RenderContext context) {
-        if(stack.hasNbt()) {
-            Identifier sleeveID = new Identifier(stack.getNbt().getString(SleeveManager.ID_KEY));
-            Identifier modifiedSleeveID = new Identifier(sleeveID.getNamespace(),"battlecard/"+ sleeveID.getPath());
+        Identifier sleeveID = SleeveManager.getSleeveID(stack);
+        if(sleeveID != null) {
+            Identifier modifiedSleeveID = Identifier.of(sleeveID.getNamespace(),"battlecard/"+ sleeveID.getPath());
             BakedModel model = MinecraftClient.getInstance().getItemRenderer().getModels().getModelManager().getModel(modifiedSleeveID);
             if (model == null) {
                 model = MinecraftClient.getInstance().getItemRenderer().getModels().getModelManager().getModel(DEFAULT_MODEL_ID);

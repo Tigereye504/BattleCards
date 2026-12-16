@@ -12,6 +12,7 @@ import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.BoosterPacks.BoosterPackCardList;
 import net.tigereye.mods.battlecards.BoosterPacks.DropRateData;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
@@ -23,7 +24,6 @@ import java.util.*;
 public class BoosterPackManager implements SimpleSynchronousResourceReloadListener {
 
     private static final String RESOURCE_LOCATION = "battlecard_booster";
-    public static final String ID_KEY = "booster_pack";
     public static BoosterPackManager INSTANCE = new BoosterPackManager();
     private final BoosterPackSerializer SERIALIZER = new BoosterPackSerializer();
     //the first String is the loot table that drops the booster pack, the list is the booster packs it can drop
@@ -36,13 +36,15 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
 
     @Override
     public Identifier getFabricId() {
-        return new Identifier(Battlecards.MODID, RESOURCE_LOCATION);
+        return Identifier.of(Battlecards.MODID, RESOURCE_LOCATION);
     }
 
     @Override
     public void reload(ResourceManager manager) {
         lootTableInjections.clear();
         boosterPacks.clear();
+        boosterPackCardList.clear();
+        boosterPackScrapValue.clear();
         Battlecards.LOGGER.info("Loading booster packs.");
         manager.findResources(RESOURCE_LOCATION, path -> path.getPath().endsWith(".json")).forEach((id,resource) -> {
             try(InputStream stream = resource.getInputStream()) {
@@ -74,7 +76,7 @@ public class BoosterPackManager implements SimpleSynchronousResourceReloadListen
 
     public static ItemStack generateBoosterPackItemstack(Identifier id){
         ItemStack stack = new ItemStack(BCItems.BOOSTER_PACK);
-        stack.getOrCreateNbt().putString(ID_KEY,id.toString());
+        stack.set(BCComponents.BOOSTER_PACK, id);
         return stack;
     }
 

@@ -3,17 +3,20 @@ package net.tigereye.mods.battlecards.PrebuiltDecks;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.item.DyeableItem;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.BoosterPacks.DropRateData;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class PrebuiltDeckSerializer {
     //remember: the first identifier is the entity, the second is the chest cavity type
@@ -34,7 +37,7 @@ public class PrebuiltDeckSerializer {
 
         int i = 0;
         if(pbdJson.cards != null) {
-            NbtList nbtList = new NbtList();
+            List<ItemStack> contents = new ArrayList<>();
             for (JsonElement entry :
                     pbdJson.cards) {
                 ++i;
@@ -43,32 +46,32 @@ public class PrebuiltDeckSerializer {
                     ItemStack card = readCard(cardJsonObj);
                     if(card != null) {
                         card.setCount(cardJsonObj.has("count") ? cardJsonObj.get("count").getAsInt() : 1);
-                        nbtList.add(card.writeNbt(new NbtCompound()));
+                        contents.add(card);
                     }
                 } catch (Exception e) {
                     Battlecards.LOGGER.error("Error parsing card {} in {}", i, fileID.toString());
                 }
             }
-            prebuiltDeckData.deck.setSubNbt("Items",nbtList);
+            if(!contents.isEmpty()) {
+                prebuiltDeckData.deck.set(BCComponents.DECK_CONTENTS, List.copyOf(contents));
+            }
         }
         else{
             Battlecards.LOGGER.warn("No cards in Prebuilt Deck {}!", fileID.toString());
         }
 
         if(pbdJson.name != null){
-            prebuiltDeckData.deck.setCustomName(Text.translatable(pbdJson.name));
+            prebuiltDeckData.deck.set(DataComponentTypes.CUSTOM_NAME, Text.translatable(pbdJson.name));
         }
 
         if(pbdJson.color != null){
-            if(prebuiltDeckData.deck.getItem() instanceof DyeableItem dyeable){
-                int color = 0xFFFFFF;
-                try{
-                    color =Integer.parseInt(pbdJson.color, 16);
-                } catch (Exception e) {
-                    Battlecards.LOGGER.error("Error parsing color in {}", fileID.toString());
-                }
-                dyeable.setColor(prebuiltDeckData.deck,color);
+            int color = 0xFFFFFF;
+            try{
+                color = Integer.parseInt(pbdJson.color, 16);
+            } catch (Exception e) {
+                Battlecards.LOGGER.error("Error parsing color in {}", fileID.toString());
             }
+            prebuiltDeckData.deck.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(color, false));
         }
 
         return prebuiltDeckData;

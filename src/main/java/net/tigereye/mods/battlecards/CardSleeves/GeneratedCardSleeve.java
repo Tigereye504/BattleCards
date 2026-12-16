@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.CardSleeves;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
@@ -109,7 +110,7 @@ public class GeneratedCardSleeve implements CardSleeve{
         }
     }
 
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack stack, @Nullable Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         if(damageMultiplier != 1) {
             tooltip.add(Text.translatable("sleeve.battlecards.desc.damage",
                     damageMultiplier > 1 ? "+" : "", (int) ((damageMultiplier - 1) * 100)));
@@ -130,12 +131,12 @@ public class GeneratedCardSleeve implements CardSleeve{
             tooltip.add(Text.translatable("sleeve.battlecards.desc.manaCost",
                     manaCostMultiplier > 1 ? "+" : "", (int) ((manaCostMultiplier - 1) * 100)));
         }
-        if(tooltipContext.isAdvanced()) {
+        if(tooltipType.isAdvanced()) {
             if(!this.quickEffects.isEmpty()) {
                 tooltip.add(Text.translatable("sleeve.battlecards.desc.quick_header"));
                 for (CardEffect effect : quickEffects) {
                     if (effect instanceof CardTooltipNester tooltipNester) {
-                        tooltipNester.appendNestedTooltip(world, tooltip, tooltipContext, 1);
+                        tooltipNester.appendNestedTooltip(context, tooltip, tooltipType, 1);
                     }
                 }
             }
@@ -143,7 +144,7 @@ public class GeneratedCardSleeve implements CardSleeve{
                 tooltip.add(Text.translatable("sleeve.battlecards.desc.charge_header"));
                 for (CardEffect effect : chargeEffects) {
                     if (effect instanceof CardTooltipNester tooltipNester) {
-                        tooltipNester.appendNestedTooltip(world, tooltip, tooltipContext, 1);
+                        tooltipNester.appendNestedTooltip(context, tooltip, tooltipType, 1);
                     }
                 }
             }

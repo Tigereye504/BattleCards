@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.scalar;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
@@ -45,22 +46,22 @@ public class RecentDamageScalarEffect implements CardEffect, CardScalar, CardToo
         effects.add(effect);
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(!effects.isEmpty()){
             tooltip.add(Text.literal(" ".repeat(depth)).append(
                 Text.translatable("card.battlecards.tooltip.recent_damage_scalar",
                         userElseTarget ? "User's" : "Target's",
-                        maxTicks.appendInlineTooltip(world, tooltip, tooltipContext))));
+                        maxTicks.appendInlineTooltip(context, tooltip, tooltipType))));
             for(CardEffect effect : effects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }
     }
 
     @Override
-    public Text appendInlineTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public Text appendInlineTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         return Text.translatable("card.battlecards.tooltip.recent_damage_scalar.inline",
                 userElseTarget ? "User's" : "Target's",
                 maxTicks);

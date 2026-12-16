@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.CardEffects.scalar;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.CardEffects.context.CardEffectContext;
@@ -10,5 +11,5 @@ import java.util.List;
 
 public interface CardScalar {
     float getValue(PersistentCardEffectContext pContext, CardEffectContext context);
-    default Text appendInlineTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext){return Text.literal("<missing>");}
+    default Text appendInlineTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType){return Text.literal("<missing>");}
 }

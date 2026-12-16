@@ -36,7 +36,7 @@ public class CardSerializer {
             output.id = id;
         }
         else {
-            output.id = new Identifier(cardJson.id);
+            output.id = Identifier.of(cardJson.id);
         }
         output.battleCard.setID(output.id);
 

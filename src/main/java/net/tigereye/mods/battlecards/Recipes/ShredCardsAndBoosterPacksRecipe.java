@@ -1,13 +1,13 @@
 package net.tigereye.mods.battlecards.Recipes;
 
-import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.SpecialCraftingRecipe;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
@@ -19,15 +19,15 @@ import net.tigereye.mods.battlecards.registration.BCItems;
 
 public class ShredCardsAndBoosterPacksRecipe extends SpecialCraftingRecipe {
 
-    public ShredCardsAndBoosterPacksRecipe(Identifier id, CraftingRecipeCategory craftingRecipeCategory) {
-        super(id, craftingRecipeCategory);
+    public ShredCardsAndBoosterPacksRecipe(CraftingRecipeCategory craftingRecipeCategory) {
+        super(craftingRecipeCategory);
     }
 
-    public boolean matches(RecipeInputInventory craftingInventory, World world) {
+    public boolean matches(CraftingRecipeInput craftingInventory, World world) {
         boolean found = false;
         for(int i = 0; i < craftingInventory.getWidth(); ++i) {
             for(int j = 0; j < craftingInventory.getHeight(); ++j) {
-                ItemStack itemStack = craftingInventory.getStack(i + j * craftingInventory.getWidth());
+                ItemStack itemStack = craftingInventory.getStackInSlot(i, j);
                 Item item = itemStack.getItem();
                 if (item == BCItems.BOOSTER_PACK || item == BCItems.BATTLECARD) {
                     if(found || CardOwningItem.isCardOwned(itemStack)){
@@ -43,11 +43,11 @@ public class ShredCardsAndBoosterPacksRecipe extends SpecialCraftingRecipe {
         return found;
     }
 
-    public ItemStack craft(RecipeInputInventory craftingInventory, DynamicRegistryManager registryManager) {
+    public ItemStack craft(CraftingRecipeInput craftingInventory, RegistryWrapper.WrapperLookup lookup) {
         ItemStack found = null;
         for(int i = 0; i < craftingInventory.getWidth(); ++i) {
             for(int j = 0; j < craftingInventory.getHeight(); ++j) {
-                ItemStack itemStack = craftingInventory.getStack(i + j * craftingInventory.getWidth());
+                ItemStack itemStack = craftingInventory.getStackInSlot(i, j);
                 Item item = itemStack.getItem();
                 if (item == BCItems.BOOSTER_PACK || item == BCItems.BATTLECARD) {
                     if(found != null || CardOwningItem.isCardOwned(itemStack)){
@@ -69,7 +69,7 @@ public class ShredCardsAndBoosterPacksRecipe extends SpecialCraftingRecipe {
             return BoosterPackManager.boosterPackScrapValue.getOrDefault(
                     BoosterPackItem.getBoosterPackID(found),ItemStack.EMPTY).copy();
         }
-        BattleCard card = CardManager.readNBTBattleCard(found);
+        BattleCard card = CardManager.readBattleCard(found);
         if(card != null){
             //TODO: return the card's sleeve to the player, if any
             return card.getScrapValue();

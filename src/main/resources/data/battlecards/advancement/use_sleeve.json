@@ -3,13 +3,9 @@
   "criteria": {
     "use_sleeve": {
       "conditions": {
-        "items": [
-          {
-            "tag": [
-              "battlecards:sleeves"
-            ]
-          }
-        ]
+        "item": {
+          "items": "#battlecards:sleeves"
+        }
       },
       "trigger": "minecraft:using_item"
     }
@@ -22,7 +18,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "battlecards:sleeve/iron"
+      "id": "battlecards:sleeve/iron"
     },
     "show_toast": true,
     "title": {

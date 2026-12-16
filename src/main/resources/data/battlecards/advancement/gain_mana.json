@@ -4,7 +4,7 @@
     "gain_mana": {
       "conditions": {
         "effects": {
-            "battlecards:mana": {}
+          "battlecards:mana": {}
         }
       },
       "trigger": "minecraft:effects_changed"
@@ -19,7 +19,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "battlecards:battlecard"
+      "id": "battlecards:battlecard"
     },
     "show_toast": true,
     "title": {

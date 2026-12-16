@@ -1,15 +1,14 @@
 package net.tigereye.mods.battlecards.registration;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.tigereye.mods.battlecards.Events.*;
 import net.tigereye.mods.battlecards.Events.EventListeners.*;
 
 public class BCListeners {
     public static void register(){
         ServerLivingEntityEvents.ALLOW_DEATH.register(OnDeathListener::checkStatusEffectsAllowDeath);
-        LootTableEvents.MODIFY.register(LootTableEventsListener::injectBoosterPacks);
-        LootTableEvents.MODIFY.register(LootTableEventsListener::injectPrebuiltDecks);
+        LootTableEvents.MODIFY.register(LootTableEventsListener::injectDrops);
 
         BeginCardActionCallback.EVENT.register(BeginCardActionContextListener::applySleeve);
         BeginCardActionCallback.EVENT.register(BeginCardActionContextListener::applyStatusEffects);

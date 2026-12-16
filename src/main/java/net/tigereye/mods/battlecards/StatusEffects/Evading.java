@@ -1,7 +1,6 @@
 package net.tigereye.mods.battlecards.StatusEffects;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -20,13 +19,18 @@ public class Evading extends BCStatusEffect{
         return false;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {}
+    @Override
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
+        return true;
+    }
 
-    public void onApplied(LivingEntity entity, AttributeContainer attributes, int amplifier) {
+    @Override
+    public void onAppliedToEntity(LivingEntity entity, StatusEffectInstance instance) {
         entity.setInvulnerable(true);
     }
 
-    public void onRemoved(LivingEntity entity, AttributeContainer attributes, int amplifier) {
+    @Override
+    public void onRemovedFromEntity(LivingEntity entity, StatusEffectInstance instance) {
         entity.setInvulnerable(false);
     }
 }

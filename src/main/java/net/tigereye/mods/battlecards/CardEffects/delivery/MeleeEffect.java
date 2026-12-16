@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.delivery;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
@@ -127,7 +128,7 @@ public class MeleeEffect implements CardEffect, CardTooltipNester {
         return angle <= coneWidth;
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         tooltip.add(Text.literal(" ".repeat(depth)).append(
                 Text.translatable("card.battlecards.tooltip.melee")));
         if(!onEntityHitEffects.isEmpty()){
@@ -135,7 +136,7 @@ public class MeleeEffect implements CardEffect, CardTooltipNester {
                     Text.translatable("card.battlecards.tooltip.on_hit")));
             for(CardEffect effect : onEntityHitEffects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }

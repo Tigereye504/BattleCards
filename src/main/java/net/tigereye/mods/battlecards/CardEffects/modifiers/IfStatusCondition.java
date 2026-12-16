@@ -1,7 +1,9 @@
 package net.tigereye.mods.battlecards.CardEffects.modifiers;
 
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
@@ -22,7 +24,7 @@ import java.util.List;
 
 public class IfStatusCondition implements CardEffect, CardTooltipNester {
 
-    List<StatusEffect> type = new ArrayList<>();;
+    List<RegistryEntry<StatusEffect>> type = new ArrayList<>();;
     List<CardEffect> effects = new ArrayList<>();
     List<CardEffect> falseEffects = new ArrayList<>();
     boolean targetElseUser = true;
@@ -41,7 +43,7 @@ public class IfStatusCondition implements CardEffect, CardTooltipNester {
         Entity subject = targetElseUser ? target : pContext.user;
         if(subject instanceof LivingEntity livingEntity) {
             boolean match = false;
-            for(StatusEffect status : type){
+            for(RegistryEntry<StatusEffect> status : type){
                 if(livingEntity.hasStatusEffect(status)){
                     match = true;
                     break;
@@ -60,18 +62,18 @@ public class IfStatusCondition implements CardEffect, CardTooltipNester {
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(type != null){
             StringBuilder statusListText = new StringBuilder();
             if(!effects.isEmpty() || !falseEffects.isEmpty()) {
                 boolean notFirst = false;
-                for (StatusEffect status : type) {
+                for(RegistryEntry<StatusEffect> status : type) {
                     if (notFirst) {
                         statusListText.append(", ");
                     } else {
                         notFirst = true;
                     }
-                    statusListText.append(status.getName().getString());
+                    statusListText.append(status.value().getName().getString());
                 }
             }
             if(!effects.isEmpty()) {
@@ -81,7 +83,7 @@ public class IfStatusCondition implements CardEffect, CardTooltipNester {
                                 statusListText.toString())));
                 for (CardEffect effect : effects) {
                     if (effect instanceof CardTooltipNester nester) {
-                        nester.appendNestedTooltip(world, tooltip, tooltipContext, depth + 1);
+                        nester.appendNestedTooltip(context, tooltip, tooltipType, depth + 1);
                     }
                 }
             }
@@ -92,7 +94,7 @@ public class IfStatusCondition implements CardEffect, CardTooltipNester {
                                 statusListText.toString())));
                 for (CardEffect effect : falseEffects) {
                     if (effect instanceof CardTooltipNester nester) {
-                        nester.appendNestedTooltip(world, tooltip, tooltipContext, depth + 1);
+                        nester.appendNestedTooltip(context, tooltip, tooltipType, depth + 1);
                     }
                 }
             }
@@ -106,7 +108,8 @@ public class IfStatusCondition implements CardEffect, CardTooltipNester {
 
             for(String string : CardSerializer.readOrDefaultStringList(id,"type",entry,new ArrayList<>())){
                 try {
-                    StatusEffect effect = Registries.STATUS_EFFECT.get(Identifier.tryParse(string));
+                    Identifier effectID = Identifier.tryParse(string);
+                    RegistryEntry<StatusEffect> effect = effectID != null ? Registries.STATUS_EFFECT.getEntry(effectID).orElse(null) : null;
                     if (effect != null) {
                         output.type.add(effect);
                     }

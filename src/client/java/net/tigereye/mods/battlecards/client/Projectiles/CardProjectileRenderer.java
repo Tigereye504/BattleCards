@@ -49,7 +49,7 @@ public class CardProjectileRenderer <T extends CardProjectileEntity> extends Ent
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(tickDelta, entity.prevPitch, entity.getPitch())));
 
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            this.itemRenderer.renderItem(entity.asItemStack(), ModelTransformationMode.GROUND, light, OverlayTexture.DEFAULT_UV, matrices, vertexConsumers, entity.getWorld(), entity.getId());
+            this.itemRenderer.renderItem(entity.getDisplayStack(), ModelTransformationMode.GROUND, light, OverlayTexture.DEFAULT_UV, matrices, vertexConsumers, entity.getWorld(), entity.getId());
             matrices.pop();
             super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }

@@ -19,7 +19,7 @@ public class SleeveSerializer {
             output.id = id;
         }
         else {
-            output.id = new Identifier(sleeveJson.id);
+            output.id = Identifier.of(sleeveJson.id);
         }
         //output.battleCard.setID(output.id);
 

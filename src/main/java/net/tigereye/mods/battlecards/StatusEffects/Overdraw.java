@@ -1,5 +1,6 @@
 package net.tigereye.mods.battlecards.StatusEffects;
 
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
@@ -22,15 +23,18 @@ public class Overdraw extends BCStatusEffect{
         return false;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {}
+    @Override
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
+        return true;
+    }
 
     //apply damage boost event to next 'attack' played
-    public void preparePersistentContext(PersistentCardEffectContext pContext, Entity entity, StatusEffectInstance instance, boolean quickElseCharge, List<StatusEffect> effectsToRemove) {
+    public void preparePersistentContext(PersistentCardEffectContext pContext, Entity entity, StatusEffectInstance instance, boolean quickElseCharge, List<RegistryEntry<StatusEffect>> effectsToRemove) {
         Collection<String> keywords = quickElseCharge ? pContext.card.getQuickKeywords() : pContext.card.getChargeKeywords();
         if(keywords.contains("Attack")){
             pContext.modifyDamageCallbacks.add((pContext2, target2, context, amount)
                     -> amount * (1 + ((instance.getAmplifier()+1)*DAMAGE_BOOST_PER_LEVEL)));
-            effectsToRemove.add(this);
+            effectsToRemove.add(instance.getEffectType());
         }
     }
 }

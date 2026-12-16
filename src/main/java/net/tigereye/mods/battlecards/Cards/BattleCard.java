@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.Cards;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -41,12 +42,12 @@ public interface BattleCard {
         return false;
     }
     ItemStack getScrapValue();
-    default void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        if(tooltipContext.isAdvanced()) {
+    default void appendTooltip(ItemStack itemStack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
+        if(tooltipType.isAdvanced()) {
             tooltip.add(Text.translatable("card.battlecards.tooltip.quick_header"));
             for (CardEffect effect : this.getQuickEffects()) {
                 if (effect instanceof CardTooltipNester tooltipNester) {
-                    tooltipNester.appendNestedTooltip(world, tooltip, tooltipContext, 1);
+                    tooltipNester.appendNestedTooltip(context, tooltip, tooltipType, 1);
                 }
             }
             int cost = this.getChargeEffectCost();
@@ -58,7 +59,7 @@ public interface BattleCard {
                     cost != modifiedCost ? " ("+modifiedCost+")" : ""));
             for (CardEffect effect : this.getChargeEffects()) {
                 if (effect instanceof CardTooltipNester tooltipNester) {
-                    tooltipNester.appendNestedTooltip(world, tooltip, tooltipContext, 1);
+                    tooltipNester.appendNestedTooltip(context, tooltip, tooltipType, 1);
                 }
             }
         }

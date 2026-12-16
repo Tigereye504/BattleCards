@@ -1,32 +1,30 @@
 package net.tigereye.mods.battlecards.Items;
 
-import net.minecraft.client.item.BundleTooltipData;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.client.item.TooltipData;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.item.tooltip.BundleTooltipData;
+import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.item.*;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-//TODO: display dyecolor
-public class BattlecardBundleItem extends Item implements DyeableItem{
+public class BattlecardBundleItem extends Item {
     
     public BattlecardBundleItem(Settings settings) {
         super(settings);
@@ -77,111 +75,95 @@ public class BattlecardBundleItem extends Item implements DyeableItem{
         }
     }
 
+    /** The stored contents. Do not mutate the list or the stacks in it. */
+    protected static List<ItemStack> getContents(ItemStack bundle) {
+        return bundle.getOrDefault(BCComponents.DECK_CONTENTS, List.of());
+    }
+
+    /** Returns a mutable list of copies of the stored contents, for editing and then passing to setContents. */
+    protected static List<ItemStack> copyContents(ItemStack bundle) {
+        List<ItemStack> copy = new ArrayList<>();
+        for (ItemStack stack : getContents(bundle)) {
+            copy.add(stack.copy());
+        }
+        return copy;
+    }
+
+    protected static void setContents(ItemStack bundle, List<ItemStack> contents) {
+        if (contents.isEmpty()) {
+            bundle.remove(BCComponents.DECK_CONTENTS);
+        } else {
+            bundle.set(BCComponents.DECK_CONTENTS, List.copyOf(contents));
+        }
+    }
+
     protected static int addToBundle(ItemStack bundle, ItemStack stack) {
         if (!stack.isEmpty() && stack.getItem() instanceof BattleCardItem) {
-            if(stack.hasNbt() && stack.getNbt().containsUuid(CardOwningItem.CARD_OWNER_UUID_NBTKEY)){
+            if(CardOwningItem.isCardOwned(stack)){
                 //this prevents adding owned (and thus temporary) cards to decks.
                 return 0;
-            }
-            NbtCompound nbtCompound = bundle.getOrCreateNbt();
-            if (!nbtCompound.contains("Items")) {
-                nbtCompound.put("Items", new NbtList());
             }
             int k = Math.min(stack.getCount(), (64 - getBundleOccupancy(bundle)));
             if (k == 0) {
                 return 0;
-            } else {
-                NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
-                Optional<NbtCompound> optional = canMergeStack(stack, nbtList);
-                if (optional.isPresent()) {
-                    NbtCompound nbtCompound2 = optional.get();
-                    ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
-                    itemStack.increment(k);
-                    itemStack.writeNbt(nbtCompound2);
-                    nbtList.remove(nbtCompound2);
-                    nbtList.add(0, nbtCompound2);
-                } else {
-                    ItemStack itemStack2 = stack.copyWithCount(k);
-                    NbtCompound nbtCompound3 = new NbtCompound();
-                    itemStack2.writeNbt(nbtCompound3);
-                    nbtList.add(0, nbtCompound3);
-                }
-
-                return k;
             }
+            List<ItemStack> contents = copyContents(bundle);
+            int mergeIndex = findMergeableStack(stack, contents);
+            if (mergeIndex >= 0) {
+                ItemStack merged = contents.remove(mergeIndex);
+                merged.increment(k);
+                contents.add(0, merged);
+            } else {
+                contents.add(0, stack.copyWithCount(k));
+            }
+            setContents(bundle, contents);
+            return k;
         } else {
             return 0;
         }
     }
 
-    protected static Optional<NbtCompound> canMergeStack(ItemStack stack, NbtList items) {
-        return stack.isOf(Items.BUNDLE)
-                ? Optional.empty()
-                : items.stream()
-                .filter(NbtCompound.class::isInstance)
-                .map(NbtCompound.class::cast)
-                .filter(item -> ItemStack.canCombine(ItemStack.fromNbt(item), stack))
-                .findFirst();
+    protected static int findMergeableStack(ItemStack stack, List<ItemStack> items) {
+        for (int i = 0; i < items.size(); i++) {
+            if (ItemStack.areItemsAndComponentsEqual(items.get(i), stack)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     protected static int getBundleOccupancy(ItemStack stack) {
-        return getBundledStacks(stack).mapToInt(ItemStack::getCount).sum();
+        return getContents(stack).stream().mapToInt(ItemStack::getCount).sum();
     }
 
     protected static Optional<ItemStack> removeFirstCard(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getOrCreateNbt();
-        if (!nbtCompound.contains("Items")) {
+        List<ItemStack> contents = copyContents(stack);
+        if (contents.isEmpty()) {
             return Optional.empty();
-        } else {
-            NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
-            if (nbtList.isEmpty()) {
-                return Optional.empty();
-            } else {
-                NbtCompound nbtCompound2 = nbtList.getCompound(0);
-                ItemStack cardStack = ItemStack.fromNbt(nbtCompound2);
-                //ItemStack singleCard = cardStack.copyWithCount(1);
-                //if(cardStack.getCount() == 1) {
-                    nbtList.remove(0);
-                //}
-                //else{
-                //    cardStack.decrement(1);
-                //    nbtList.setElement(0,cardStack.writeNbt(new NbtCompound()));
-                //}
-                if (nbtList.isEmpty()) {
-                    stack.removeSubNbt("Items");
-                }
-
-                //return Optional.of(singleCard);
-                return Optional.of(cardStack);
-            }
         }
+        ItemStack cardStack = contents.remove(0);
+        setContents(stack, contents);
+        return Optional.of(cardStack);
     }
 
+    /** Returns copies of the stored stacks, which are safe to modify. */
     protected static Stream<ItemStack> getBundledStacks(ItemStack stack) {
-        NbtCompound nbtCompound = stack.getNbt();
-        if (nbtCompound == null) {
-            return Stream.empty();
-        } else {
-            NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
-            return nbtList.stream().map(NbtCompound.class::cast).map(ItemStack::fromNbt);
-        }
+        return getContents(stack).stream().map(ItemStack::copy);
     }
 
     @Override
     public Optional<TooltipData> getTooltipData(ItemStack stack) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of();
-        getBundledStacks(stack).forEach(defaultedList::add);
-        return Optional.of(new BundleTooltipData(defaultedList, getBundleOccupancy(stack)));
+        return Optional.of(new BundleTooltipData(new BundleContentsComponent(getBundledStacks(stack).toList())));
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         tooltip.add(Text.translatable("item.battlecards.deck.decksize", getBundleOccupancy(stack)).formatted(Formatting.GRAY));
     }
 
     @Override
     public void onItemEntityDestroyed(ItemEntity entity) {
-        ItemUsage.spawnItemContents(entity, getBundledStacks(entity.getStack()));
+        ItemUsage.spawnItemContents(entity, getBundledStacks(entity.getStack()).toList());
     }
 
     protected void playRemoveOneSound(Entity entity) {

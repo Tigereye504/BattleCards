@@ -2,11 +2,11 @@
     "type": "minecraft:crafting_shapeless",
     "ingredients": [
         {
-            "item": "battlecards:cardfetti_brick"
+            "item": "battlecards:cardfetti_block"
         }
     ],
     "result": {
-        "item": "battlecards:cardfetti",
-        "count": 4
+        "id": "battlecards:cardfetti_brick",
+        "count": 9
     }
 }

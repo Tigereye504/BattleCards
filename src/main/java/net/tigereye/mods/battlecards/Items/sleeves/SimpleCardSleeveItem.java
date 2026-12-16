@@ -1,6 +1,7 @@
 package net.tigereye.mods.battlecards.Items.sleeves;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
@@ -80,7 +81,7 @@ public class SimpleCardSleeveItem extends CardSleeveItem{
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType) {
         if(damageMultiplier != 1) {
             tooltip.add(Text.translatable("item.battlecards.sleeve.simple.damageDesc",
                     damageMultiplier > 1 ? "+" : "", (int) ((damageMultiplier - 1) * 100)));
@@ -101,6 +102,6 @@ public class SimpleCardSleeveItem extends CardSleeveItem{
             tooltip.add(Text.translatable("item.battlecards.sleeve.simple.manaCostDesc",
                     manaCostMultiplier > 1 ? "+" : "", (int) ((manaCostMultiplier - 1) * 100)));
         }
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, tooltipType);
     }
 }

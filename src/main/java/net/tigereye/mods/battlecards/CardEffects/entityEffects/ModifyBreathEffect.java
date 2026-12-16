@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.entityEffects;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -33,10 +34,10 @@ public class ModifyBreathEffect implements CardEffect, CardTooltipNester {
         entity.setAir((modifyElseSet ? pContext.user.getAir() : 0)+((int)amount.getValue(pContext, context)));
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         tooltip.add(Text.literal(" ".repeat(depth)).append(
                 Text.translatable(modifyElseSet ? "card.battlecards.tooltip.modify_breath" : "card.battlecards.tooltip.modify_breath.set",
-                        amount.appendInlineTooltip(world, tooltip, tooltipContext).getString())));
+                        amount.appendInlineTooltip(context, tooltip, tooltipType).getString())));
     }
 
     public static class Serializer implements CardEffectSerializer {

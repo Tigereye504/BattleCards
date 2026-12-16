@@ -7,15 +7,17 @@
     ],
     "key": {
         "I": {
-            "item": "minecraft:glowstone"
+            "item": "minecraft:gold_ingot"
         },
         "#": {
             "item": "minecraft:glass_pane"
         }
     },
     "result": {
-        "item": "battlecards:sleeve",
-        "data": {"battlecard_sleeve": "battlecards:basic_sleeves/glowstone"},
-        "count": 8
+        "id": "battlecards:sleeve",
+        "count": 8,
+        "components": {
+            "battlecards:sleeve_id": "battlecards:basic_sleeves/gold"
+        }
     }
 }

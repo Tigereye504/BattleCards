@@ -1,7 +1,9 @@
 package net.tigereye.mods.battlecards.CardEffects.entityEffects;
 
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
@@ -25,7 +27,7 @@ import java.util.List;
 
 public class ClearStatusEffect implements CardEffect, CardTooltipNester {
 
-    StatusEffect type = null;
+    RegistryEntry<StatusEffect> type = null;
     CardScalar count = new ConstantScalarEffect(-1);
     boolean targetPositive = true;
     boolean targetNegative = true;
@@ -48,32 +50,32 @@ public class ClearStatusEffect implements CardEffect, CardTooltipNester {
             }
             else {
                 int amountToClear = 0;
-                List<StatusEffect> toClear = new ArrayList<>();
+                List<RegistryEntry<StatusEffect>> toClear = new ArrayList<>();
                 for(StatusEffectInstance instance : livingEntity.getStatusEffects()){
                     if(count >= 0 && amountToClear >= count){
                         break;
                     }
-                    if((instance.getEffectType().isBeneficial() && targetPositive)
-                            || (!instance.getEffectType().isBeneficial() && targetNegative)){
+                    if((instance.getEffectType().value().isBeneficial() && targetPositive)
+                            || (!instance.getEffectType().value().isBeneficial() && targetNegative)){
                         toClear.add(instance.getEffectType());
                         amountToClear++;
                     }
                 }
-                for(StatusEffect effect : toClear){
+                for(RegistryEntry<StatusEffect> effect : toClear){
                     livingEntity.removeStatusEffect(effect);
                 }
             }
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(type != null){
             tooltip.add(Text.literal(" ".repeat(depth)).append(
-                    Text.translatable("card.battlecards.tooltip.clear_status", type.getName())));
+                    Text.translatable("card.battlecards.tooltip.clear_status", type.value().getName())));
         }
         else {
             tooltip.add(Text.literal(" ".repeat(depth)).append(
-                    Text.translatable("card.battlecards.tooltip.clear_status_count", count.appendInlineTooltip(world, tooltip, tooltipContext).getString())));
+                    Text.translatable("card.battlecards.tooltip.clear_status_count", count.appendInlineTooltip(context, tooltip, tooltipType).getString())));
         }
     }
 
@@ -84,8 +86,8 @@ public class ClearStatusEffect implements CardEffect, CardTooltipNester {
 
             String statusEffect = CardSerializer.readOrDefaultString(id,"type",entry,"");
             if(!statusEffect.isEmpty()) {
-                Identifier statusEffectID = new Identifier(statusEffect);
-                output.type = Registries.STATUS_EFFECT.get(statusEffectID);
+                Identifier statusEffectID = Identifier.of(statusEffect);
+                output.type = Registries.STATUS_EFFECT.getEntry(statusEffectID).orElse(null);
                 if (output.type == null) {
                     Battlecards.LOGGER.error("Could not find status effect {} in clear_status in {}!", statusEffectID,id.toString());
                 }

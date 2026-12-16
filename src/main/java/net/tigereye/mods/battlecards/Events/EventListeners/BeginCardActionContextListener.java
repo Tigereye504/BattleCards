@@ -1,5 +1,6 @@
 package net.tigereye.mods.battlecards.Events.EventListeners;
 
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -18,13 +19,13 @@ import java.util.List;
 public class BeginCardActionContextListener {
     public static void applyStatusEffects(PersistentCardEffectContext pContext, Entity user, boolean quickElseCharge) {
         if(user instanceof LivingEntity lEntity){
-            List<StatusEffect> effectsToRemove = new ArrayList<>();
+            List<RegistryEntry<StatusEffect>> effectsToRemove = new ArrayList<>();
             for(StatusEffectInstance instance : lEntity.getStatusEffects()){
-                if(instance.getEffectType() instanceof BCStatusEffect bcEffect){
+                if(instance.getEffectType().value() instanceof BCStatusEffect bcEffect){
                     bcEffect.preparePersistentContext(pContext,user,instance,quickElseCharge,effectsToRemove);
                 }
             }
-            for(StatusEffect effect : effectsToRemove){
+            for(RegistryEntry<StatusEffect> effect : effectsToRemove){
                 lEntity.removeStatusEffect(effect);
             }
         }

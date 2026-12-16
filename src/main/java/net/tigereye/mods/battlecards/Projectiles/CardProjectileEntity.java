@@ -14,6 +14,7 @@ import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectCon
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.registration.BCEntities;
+import net.tigereye.mods.battlecards.registration.BCItems;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,13 +39,13 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
 
     public CardProjectileEntity(EntityType<? extends PersistentProjectileEntity> entityType, World world) {
         super(entityType, world);
-        this.pContext = new PersistentCardEffectContext(null,CardManager.readNBTBattleCard(ItemStack.EMPTY),ItemStack.EMPTY);
+        this.pContext = new PersistentCardEffectContext(null,CardManager.readBattleCard(ItemStack.EMPTY),ItemStack.EMPTY);
         this.context = new CardEffectContext();
         this.init();
     }
 
     public CardProjectileEntity(PersistentCardEffectContext pContext, CardEffectContext context, World world, double x, double y, double z) {
-        super(BCEntities.CardProjectileEntityType, x, y, z, world);
+        super(BCEntities.CardProjectileEntityType, x, y, z, world, createDisplayStack(pContext), null);
         this.pContext = pContext;
         this.context = context;
         setOwner(pContext.user);
@@ -102,9 +103,23 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
         }
     }
 
+    private static ItemStack createDisplayStack(PersistentCardEffectContext pContext) {
+        return CardManager.generateCardItemstack(pContext != null ? pContext.card.getID() : Identifier.of(""));
+    }
+
+    /** The card stack the renderer draws for this projectile. */
+    public ItemStack getDisplayStack() {
+        return createDisplayStack(pContext);
+    }
+
     @Override
-    public ItemStack asItemStack() {
-        return CardManager.generateCardItemstack(pContext != null ? pContext.card.getID() : new Identifier(""));
+    protected ItemStack getDefaultItemStack() {
+        return new ItemStack(BCItems.BATTLECARD);
+    }
+
+    @Override
+    protected ItemStack asItemStack() {
+        return getDisplayStack();
     }
 
     @Override
@@ -134,7 +149,9 @@ public class CardProjectileEntity extends PersistentProjectileEntity implements 
         }
     }
 
-    public float getGravity(){
+    /** Replaces the vanilla arrow gravity (0.05) with this card's own. */
+    @Override
+    protected double getGravity(){
         return gravity;
     }
 

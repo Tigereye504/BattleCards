@@ -4,45 +4,46 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.CardSleeves.CardSleeve;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
 public interface BattleCardItem {
 
     int MAX_MANA = 10;
-    String SLEEVE_NBT = "battlecard_sleeve";
 
     boolean performQuickEffect(ItemStack stack, LivingEntity user, World world);
     boolean performChargeEffect(ItemStack stack, LivingEntity user, World world);
 
+    /** Returns a copy of the sleeve on this card, or ItemStack.EMPTY. */
     static ItemStack getSleeve(ItemStack item){
-        NbtCompound sleeveNbt = item.getSubNbt(SLEEVE_NBT);
-        if(sleeveNbt == null) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack sleeveStack = ItemStack.fromNbt(item.getSubNbt(SLEEVE_NBT));
-        if(sleeveStack.getItem() instanceof CardSleeve){
-            return sleeveStack;
+        ItemStack sleeveStack = item.get(BCComponents.CARD_SLEEVE);
+        if(sleeveStack != null && sleeveStack.getItem() instanceof CardSleeve){
+            return sleeveStack.copy();
         }
         return ItemStack.EMPTY;
     }
 
     default void clearSleeve(ItemStack item){
-        item.removeSubNbt(SLEEVE_NBT);
+        item.remove(BCComponents.CARD_SLEEVE);
     }
 
     default void setSleeve(ItemStack item, ItemStack sleeve){
-        item.setSubNbt(SLEEVE_NBT, sleeve.writeNbt(new NbtCompound()));
+        if(sleeve.isEmpty()){
+            clearSleeve(item);
+        }
+        else {
+            item.set(BCComponents.CARD_SLEEVE, sleeve.copyWithCount(1));
+        }
     }
 
     default void setSleeve(ItemStack item, String sleeve){
         Item sleeveItem = Registries.ITEM.get(Identifier.tryParse(sleeve));
-        item.setSubNbt(SLEEVE_NBT, sleeveItem.getDefaultStack().writeNbt(new NbtCompound()));
+        setSleeve(item, sleeveItem.getDefaultStack());
         //TODO: this will need refactored to allow for data-driven sleeves.
     }
 

@@ -1,7 +1,8 @@
 package net.tigereye.mods.battlecards.CardEffects.modifiers;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -110,13 +111,13 @@ public class TargetNearestEntityEffect implements CardEffect, CardScalar, CardTo
     }
 
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(!effects.isEmpty()){
             tooltip.add(Text.literal(" ".repeat(depth)).append(
                     Text.translatable("card.battlecards.tooltip.target_nearest_entity")));
             for(CardEffect effect : effects){
                 if(effect instanceof CardTooltipNester nester){
-                    nester.appendNestedTooltip(world, tooltip, tooltipContext, depth+1);
+                    nester.appendNestedTooltip(context, tooltip, tooltipType, depth+1);
                 }
             }
         }

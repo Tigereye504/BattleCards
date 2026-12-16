@@ -13,7 +13,6 @@ import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -21,7 +20,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.tigereye.mods.battlecards.Battlecards;
-import net.tigereye.mods.battlecards.Cards.Json.CardManager;
+import net.tigereye.mods.battlecards.Components.CardData;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 public class GeneratedBattlecardBakedModel implements FabricBakedModel, BakedModel {
 
     private static final SpriteIdentifier DEFAULT_SPRITE_ID = new SpriteIdentifier(PlayerScreenHandler.EMPTY_OFFHAND_ARMOR_SLOT,Identifier.of(Battlecards.MODID,"item/battlecard"));
-    private static final Identifier DEFAULT_MODEL_ID = new Identifier(Battlecards.MODID,"battlecard/battlecard");
+    private static final Identifier DEFAULT_MODEL_ID = Identifier.of(Battlecards.MODID,"battlecard/battlecard");
     private static ModelTransformation transformation;
     public GeneratedBattlecardBakedModel() {
 
@@ -42,16 +42,10 @@ public class GeneratedBattlecardBakedModel implements FabricBakedModel, BakedMod
         ItemModels models = MinecraftClient.getInstance().getItemRenderer().getModels();
         BakedModelManager manager = models.getModelManager();
         BakedModel model = null;
-        if(stack.hasNbt()) {
-            NbtCompound nbt = stack.getNbt();
-            Identifier cardID;
-            if(nbt.contains(CardManager.VARIANT_KEY)){
-                cardID = new Identifier(stack.getNbt().getString(CardManager.VARIANT_KEY));
-            }
-            else {
-                cardID = new Identifier(stack.getNbt().getString(CardManager.ID_KEY));
-            }
-            Identifier modifiedCardID = new Identifier(cardID.getNamespace(),"battlecard/"+cardID.getPath());
+        CardData cardData = stack.get(BCComponents.CARD);
+        if(cardData != null) {
+            Identifier cardID = cardData.artId();
+            Identifier modifiedCardID = Identifier.of(cardID.getNamespace(),"battlecard/"+cardID.getPath());
             model = manager.getModel(modifiedCardID);
         }
         if (model == null) {
@@ -62,7 +56,7 @@ public class GeneratedBattlecardBakedModel implements FabricBakedModel, BakedMod
         }
         if(stack.getItem() instanceof BattleCardItem bci){
             ItemStack sleeve = BattleCardItem.getSleeve(stack);
-            if(sleeve != ItemStack.EMPTY){
+            if(!sleeve.isEmpty()){
                 models.getModel(sleeve).emitItemQuads(sleeve,randomSupplier,context);
             }
         }

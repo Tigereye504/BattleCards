@@ -7,14 +7,17 @@
     ],
     "key": {
         "I": {
-            "item": "minecraft:paper"
+            "item": "minecraft:glowstone"
         },
         "#": {
             "item": "minecraft:glass_pane"
         }
     },
     "result": {
-        "item": "battlecards:sleeve/penny",
-        "count": 1
+        "id": "battlecards:sleeve",
+        "count": 8,
+        "components": {
+            "battlecards:sleeve_id": "battlecards:basic_sleeves/glowstone"
+        }
     }
 }

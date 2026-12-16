@@ -1,5 +1,6 @@
 package net.tigereye.mods.battlecards.StatusEffects;
 
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
@@ -19,9 +20,12 @@ public class Undying extends BCStatusEffect{
         return false;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {}
+    @Override
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
+        return true;
+    }
 
-    public boolean allowDeath(LivingEntity entity, DamageSource source, float damage, StatusEffectInstance effect, List<StatusEffect> effectsToRemove) {
+    public boolean allowDeath(LivingEntity entity, DamageSource source, float damage, StatusEffectInstance effect, List<RegistryEntry<StatusEffect>> effectsToRemove) {
         int level = effect.getAmplifier()+1;
         entity.setHealth(entity.getMaxHealth()*0.1f*(level));
         entity.addStatusEffect(new StatusEffectInstance(BCStatusEffects.UNDEATH, 600*level));

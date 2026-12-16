@@ -4,4 +4,4 @@ BattleCards adds combat-ready trading cards to minecraft. Find booster packs and
 
 BattleCards comes with 118 cards, 6 booster packs, 2 preconstructed decks, and 7 card sleeves. Additional content comes in the form of expansion packs made by myself or others; all the mod's content is data driven but sleeves (and those will be soon!) so anyone who can scribble some card art and navigate a datapack can make their own cards, card packs, and prebuilt decks.
 
-Requires Minecraft 1.20.1, Fabric API, and Cloth Config.
+Requires Minecraft 1.21.1, Fabric API, and Cloth Config.

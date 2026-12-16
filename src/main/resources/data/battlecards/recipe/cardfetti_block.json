@@ -1,16 +1,17 @@
 {
     "type": "minecraft:crafting_shaped",
     "pattern": [
-        "##",
-        "##"
+        "###",
+        "###",
+        "###"
     ],
     "key": {
         "#": {
-            "item": "battlecards:cardfetti"
+            "item": "battlecards:cardfetti_brick"
         }
     },
     "result": {
-        "item": "battlecards:cardfetti_brick",
+        "id": "battlecards:cardfetti_block",
         "count": 1
     }
 }

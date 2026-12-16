@@ -15,13 +15,13 @@ public class OnFire extends BCStatusEffect{
         return true;
     }
 
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+    @Override
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         if(!entity.isOnFire()) {
             igniteEntity(entity, amplifier);
         }
-        if(amplifier == 0) {
-            entity.removeStatusEffect(BCStatusEffects.ON_FIRE);
-        }
+        //level 1 only ignites once; returning false removes the effect
+        return amplifier != 0;
     }
 
     private void igniteEntity(LivingEntity entity, int amplifier) {

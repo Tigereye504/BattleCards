@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "battlecards:sleeve",
     "battlecards:sleeve/penny",
     "battlecards:sleeve/iron",
     "battlecards:sleeve/diamond",

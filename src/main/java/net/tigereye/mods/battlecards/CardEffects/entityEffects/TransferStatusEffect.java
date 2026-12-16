@@ -1,7 +1,9 @@
 package net.tigereye.mods.battlecards.CardEffects.entityEffects;
 
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.item.Item;
+import net.minecraft.item.tooltip.TooltipType;
 import com.google.gson.JsonElement;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
@@ -20,11 +22,12 @@ import net.tigereye.mods.battlecards.CardEffects.json.CardEffectSerializer;
 import net.tigereye.mods.battlecards.Cards.Json.CardSerializer;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class TransferStatusEffect implements CardEffect, CardTooltipNester {
 
-    StatusEffect type = null;
+    RegistryEntry<StatusEffect> type = null;
     CardScalar count;
     boolean targetPositive = true;
     boolean targetNegative = true;
@@ -48,29 +51,18 @@ public class TransferStatusEffect implements CardEffect, CardTooltipNester {
             }
             else {
                 int amountToMove = 0;
+                //strongest effects (highest amplifier, then longest duration) are transferred first
                 List<StatusEffectInstance> effectInstances = new ArrayList<>(leDonor.getStatusEffects());
-                effectInstances.sort((first, second) ->{
-                    if(first.getAmplifier() > second.getAmplifier()){
-                        return 1;
-                    }
-                    else if (first.getAmplifier() < second.getAmplifier()){
-                        return -1;
-                    }
-                    else if (first.getDuration() > second.getDuration()){
-                        return 1;
-                    }
-                    else if (first.getDuration() < second.getDuration()){
-                        return -1;
-                    }
-                    return 0;
-                });
+                effectInstances.sort(Comparator.comparingInt(StatusEffectInstance::getAmplifier)
+                        .thenComparingInt((StatusEffectInstance instance) -> instance.isInfinite() ? Integer.MAX_VALUE : instance.getDuration())
+                        .reversed());
                 int count = (int)Math.floor(this.count.getValue(pContext, context));
-                for(StatusEffectInstance instance : leDonor.getStatusEffects()){
+                for(StatusEffectInstance instance : effectInstances){
                     if(amountToMove >= count){
                         break;
                     }
-                    if((instance.getEffectType().isBeneficial() && targetPositive)
-                            || (!instance.getEffectType().isBeneficial() && targetNegative)){
+                    if((instance.getEffectType().value().isBeneficial() && targetPositive)
+                            || (!instance.getEffectType().value().isBeneficial() && targetNegative)){
                         toMove.add(instance);
                         amountToMove++;
                     }
@@ -85,14 +77,14 @@ public class TransferStatusEffect implements CardEffect, CardTooltipNester {
         }
     }
 
-    public void appendNestedTooltip(World world, List<Text> tooltip, TooltipContext tooltipContext, int depth) {
+    public void appendNestedTooltip(Item.TooltipContext context, List<Text> tooltip, TooltipType tooltipType, int depth) {
         if(type != null){
             tooltip.add(Text.literal(" ".repeat(depth)).append(
-                    Text.translatable("card.battlecards.tooltip.transfer_status", type.getName())));
+                    Text.translatable("card.battlecards.tooltip.transfer_status", type.value().getName())));
         }
         else {
             tooltip.add(Text.literal(" ".repeat(depth)).append(
-                    Text.translatable("card.battlecards.tooltip.transfer_status_count", count.appendInlineTooltip(world, tooltip, tooltipContext).getString())));
+                    Text.translatable("card.battlecards.tooltip.transfer_status_count", count.appendInlineTooltip(context, tooltip, tooltipType).getString())));
         }
     }
 
@@ -103,8 +95,8 @@ public class TransferStatusEffect implements CardEffect, CardTooltipNester {
 
             String statusEffect = CardSerializer.readOrDefaultString(id,"type",entry,"");
             if(!statusEffect.isEmpty()) {
-                Identifier statusEffectID = new Identifier(statusEffect);
-                output.type = Registries.STATUS_EFFECT.get(statusEffectID);
+                Identifier statusEffectID = Identifier.of(statusEffect);
+                output.type = Registries.STATUS_EFFECT.getEntry(statusEffectID).orElse(null);
                 if (output.type == null) {
                     Battlecards.LOGGER.error("Could not find status effect {} in transfer_status in {}!", statusEffectID,id.toString());
                 }

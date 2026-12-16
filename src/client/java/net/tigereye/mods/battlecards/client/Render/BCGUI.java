@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
@@ -14,7 +15,7 @@ import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
 public class BCGUI {
 
-    public static final Identifier MANA_TEXTURE = new Identifier(Battlecards.MODID,"textures/gui/mana.png");
+    public static final Identifier MANA_TEXTURE = Identifier.of(Battlecards.MODID,"textures/gui/mana.png");
     private static final int MAX_MANA = 10;
     private static final int Y_OFFSET = 30;
 
@@ -23,7 +24,7 @@ public class BCGUI {
     }
 
 
-    public static void renderMana(DrawContext drawContext, float delta){
+    public static void renderMana(DrawContext drawContext, RenderTickCounter tickCounter){
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
         if(player != null) {

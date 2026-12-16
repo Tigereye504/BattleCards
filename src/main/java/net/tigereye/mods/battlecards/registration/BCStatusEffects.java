@@ -6,51 +6,62 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.tigereye.mods.battlecards.Battlecards;
 import net.tigereye.mods.battlecards.StatusEffects.*;
 
+/**
+ * Status effects are registered when this class loads (triggered by {@link #register()}),
+ * so every field is a registry entry, as 1.20.5+ status effect APIs require.
+ */
 public class BCStatusEffects {
 
-    public static StatusEffect CARDFETTI_SACRIFICE = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0x802000);
-    public static StatusEffect MANA = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0x008080);
+    public static final RegistryEntry<StatusEffect> CARDFETTI_SACRIFICE = register("cardfetti_sacrifice",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0x802000));
+    public static final RegistryEntry<StatusEffect> MANA = register("mana",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0x008080));
 
-    public static StatusEffect ARMORED = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 3402751)
-                    .addAttributeModifier(EntityAttributes.GENERIC_ARMOR, "a2fb047c-a903-4763-9573-6626f33dd65c",
-                            2F, EntityAttributeModifier.Operation.ADDITION);
-    public static StatusEffect REINFORCED = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 3402751)
-            .addAttributeModifier(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, "f5ff0ee8-28f2-4361-9d25-130bdf515375",
-                    1F, EntityAttributeModifier.Operation.ADDITION);
-    public static StatusEffect SUNDERED = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 3402751)
-            .addAttributeModifier(EntityAttributes.GENERIC_ARMOR, "ef9caf19-7ee1-4ee2-9ed9-76a13e3e56a9",
-                    -2F, EntityAttributeModifier.Operation.ADDITION);
-    public static StatusEffect STABILITY = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xEAE6CA)
-            .addAttributeModifier(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, "29f8d35f-60cd-43d7-aa1e-955a5934b167",
-                    2, EntityAttributeModifier.Operation.ADDITION);
+    // attribute modifier amounts are multiplied by (amplifier + 1)
+    public static final RegistryEntry<StatusEffect> ARMORED = register("armored",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 3402751)
+                    .addAttributeModifier(EntityAttributes.GENERIC_ARMOR, modifierId("effect.armored"),
+                            2F, EntityAttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryEntry<StatusEffect> REINFORCED = register("reinforced",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 3402751)
+                    .addAttributeModifier(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, modifierId("effect.reinforced"),
+                            1F, EntityAttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryEntry<StatusEffect> SUNDERED = register("sundered",
+            new BCStatusEffect(StatusEffectCategory.HARMFUL, 3402751)
+                    .addAttributeModifier(EntityAttributes.GENERIC_ARMOR, modifierId("effect.sundered"),
+                            -2F, EntityAttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryEntry<StatusEffect> STABILITY = register("stability",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xEAE6CA)
+                    .addAttributeModifier(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, modifierId("effect.stability"),
+                            2, EntityAttributeModifier.Operation.ADD_VALUE));
+    public static final RegistryEntry<StatusEffect> HIGHSTEP = register("highstep",
+            new HighStep()
+                    .addAttributeModifier(EntityAttributes.GENERIC_STEP_HEIGHT, modifierId("effect.highstep"),
+                            0.5F, EntityAttributeModifier.Operation.ADD_VALUE));
 
-    public static StatusEffect EVADING = new Evading();
-    public static StatusEffect HIGHSTEP = new HighStep();
-    public static StatusEffect MULTISHOT = new Multishot();
-    public static StatusEffect ON_FIRE = new OnFire();
-    public static StatusEffect OVERDRAW = new Overdraw();
-    public static StatusEffect UNDEATH = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xAAAAAA);
-    public static StatusEffect UNDYING = new Undying();
-    public static StatusEffect WEBWALKING = new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xDDDDDD);
+    public static final RegistryEntry<StatusEffect> EVADING = register("evading", new Evading());
+    public static final RegistryEntry<StatusEffect> MULTISHOT = register("multishot", new Multishot());
+    public static final RegistryEntry<StatusEffect> ON_FIRE = register("on_fire", new OnFire());
+    public static final RegistryEntry<StatusEffect> OVERDRAW = register("overdraw", new Overdraw());
+    public static final RegistryEntry<StatusEffect> UNDEATH = register("undeath",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xAAAAAA));
+    public static final RegistryEntry<StatusEffect> UNDYING = register("undying", new Undying());
+    public static final RegistryEntry<StatusEffect> WEBWALKING = register("webwalking",
+            new BCStatusEffect(StatusEffectCategory.BENEFICIAL, 0xDDDDDD));
 
-    public static void register(){
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "cardfetti_sacrifice"), CARDFETTI_SACRIFICE);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "mana"), MANA);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "undeath"), UNDEATH);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "undying"), UNDYING);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "armored"), ARMORED);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "reinforced"), REINFORCED);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "evading"), EVADING);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "highstep"), HIGHSTEP);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "multishot"), MULTISHOT);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "sundered"), SUNDERED);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "stability"), STABILITY);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "on_fire"), ON_FIRE);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "overdraw"), OVERDRAW);
-        Registry.register(Registries.STATUS_EFFECT, new Identifier(Battlecards.MODID, "webwalking"), WEBWALKING);
+    private static RegistryEntry<StatusEffect> register(String path, StatusEffect effect) {
+        return Registry.registerReference(Registries.STATUS_EFFECT, Identifier.of(Battlecards.MODID, path), effect);
     }
+
+    private static Identifier modifierId(String path) {
+        return Identifier.of(Battlecards.MODID, path);
+    }
+
+    /** Loads this class, registering every effect above. */
+    public static void register(){}
 }

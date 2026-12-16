@@ -4,17 +4,14 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.*;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
-import net.tigereye.mods.battlecards.CardEffects.RetainCardEffect;
 import net.tigereye.mods.battlecards.Items.interfaces.BattleCardItem;
 import net.tigereye.mods.battlecards.Items.interfaces.CardOwningItem;
 import net.tigereye.mods.battlecards.StatusEffects.BCStatusEffect;
+import net.tigereye.mods.battlecards.registration.BCComponents;
 import net.tigereye.mods.battlecards.registration.BCItems;
 import net.tigereye.mods.battlecards.registration.BCStatusEffects;
 
@@ -23,13 +20,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-//TODO: display dyecolor
-public class BattlecardsDeckItem extends BattlecardBundleItem implements DyeableItem, CardOwningItem {
+public class BattlecardsDeckItem extends BattlecardBundleItem implements CardOwningItem {
 
-    public static final String DECK_DRAWPILE_NBTKEY = "deck_drawpile";
-    public static final String HOTBAR_STORAGE_NBTKEY = "hotbar_storage";
-    public static final String MANA_STORAGE_NBTKEY = "mana_storage";
-    public static final String HOTBAR_POSITION_NBTKEY = "hotbar_position";
+    public static final int HOTBAR_SIZE = 9;
+
     public BattlecardsDeckItem(Settings settings) {
         super(settings);
     }
@@ -40,7 +34,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 5;
     }
 
@@ -72,11 +66,11 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         //When Paused, a quick use will store the hotbar, retrieve the stored hand, and resume play (resumeDeck)
         if (getBundleOccupancy(itemStack) > 0) {
             //if the deck lacks an owner UUID, it is inactive
-            if (!itemStack.getOrCreateNbt().contains(CARD_OWNER_UUID_NBTKEY)) {
+            if (!itemStack.contains(BCComponents.CARD_OWNER)) {
                 activateDeck(user, itemStack);
             }
             //if it has a stored hotbar, it is active
-            else if(itemStack.getOrCreateNbt().contains(HOTBAR_STORAGE_NBTKEY)){
+            else if(itemStack.contains(BCComponents.HOTBAR_STORAGE)){
                 pauseDeck(user, itemStack);
             }
             //if it has a UUID but not a hotbar, it is paused
@@ -88,7 +82,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
 
     private void performChargeEffect(PlayerEntity user, ItemStack itemStack) {
         if (getBundleOccupancy(itemStack) > 0) {
-            if (!itemStack.getOrCreateNbt().contains(CARD_OWNER_UUID_NBTKEY)) {
+            if (!itemStack.contains(BCComponents.CARD_OWNER)) {
                 activateDeck(user, itemStack);
             } else {
                 deactivateDeck(user, itemStack);
@@ -100,7 +94,6 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         //become active with brief cooldown (to avoid deactivating by mistake)
         user.getItemCooldownManager().set(deck.getItem(),10);
         user.getItemCooldownManager().set(BCItems.BATTLECARD,10);
-        NbtCompound nbt = deck.getOrCreateNbt();
         UUID deck_UUID = getOrCreateUUID(deck);
         //stash items from hotbar
         stashHotbar(user,deck);
@@ -109,18 +102,17 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         //duplicate the inventory into the draw pile
         List<ItemStack> drawPile = new ArrayList<>();
         getBundledStacks(deck).forEach((card) -> {
-            ItemStack tempCard = card.copy();
-            tempCard.setCount(1);
-            tempCard.getOrCreateNbt().putUuid(CARD_OWNER_UUID_NBTKEY,deck_UUID);
+            ItemStack tempCard = card.copyWithCount(1);
+            tempCard.set(BCComponents.CARD_OWNER, deck_UUID);
             //TODO: for each card in the draw pile, check for onOpenDeck effects (like leather card sleeves)
             for (int i = 0; i < card.getCount(); i++) {
-                drawPile.add(tempCard);
+                drawPile.add(tempCard.copy());
             }
         });
         //shuffle the draw pile
         Collections.shuffle(drawPile);
         //save the draw pile
-        pushDrawPile(nbt,drawPile);
+        pushDrawPile(deck,drawPile);
         //for each empty slot in the hotbar, draw a card
         //I do not like how inobvious this line is, but to be clear:
         //until drawCardToHotbar returns false, meaning it didn't find an open spot to put a new card or has no more cards to draw,
@@ -129,107 +121,97 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
     }
 
     private void stashHotbar(PlayerEntity user, ItemStack deck) {
-        NbtCompound nbt = deck.getOrCreateNbt();
-        if (!nbt.contains(HOTBAR_STORAGE_NBTKEY)) {
-            nbt.put(HOTBAR_STORAGE_NBTKEY, new NbtList());
-        }
-        NbtList nbtList = nbt.getList(HOTBAR_STORAGE_NBTKEY, NbtElement.COMPOUND_TYPE);
+        List<ItemStack> hotbar = new ArrayList<>(HOTBAR_SIZE);
         PlayerInventory inventory = user.getInventory();
         int hotbarPosition = -1;
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < HOTBAR_SIZE; i++) {
             ItemStack item = inventory.removeStack(i);
             if(item == deck) {
                 hotbarPosition = i;
                 item = ItemStack.EMPTY;
             }
-            NbtCompound itemNBT = new NbtCompound();
-            item.writeNbt(itemNBT);
-            nbtList.add(i, itemNBT);
+            hotbar.add(item.copy());
         }
-        nbt.putInt(HOTBAR_POSITION_NBTKEY,hotbarPosition);
+        deck.set(BCComponents.HOTBAR_STORAGE, List.copyOf(hotbar));
+        deck.set(BCComponents.HOTBAR_POSITION, hotbarPosition);
         if(hotbarPosition != -1) {
             inventory.setStack(8, deck);
         }
     }
 
     private void swapMana(PlayerEntity user, ItemStack deck){
-        NbtCompound nbt = deck.getOrCreateNbt();
         int curMana = user.hasStatusEffect(BCStatusEffects.MANA) ?
                 user.getStatusEffect(BCStatusEffects.MANA).getAmplifier()+1 : 0;
         releaseMana(user,deck);
         if(curMana > 0) {
-            nbt.putInt(MANA_STORAGE_NBTKEY, curMana);
+            deck.set(BCComponents.MANA_STORAGE, curMana);
         }
     }
 
     private void releaseMana(PlayerEntity user, ItemStack deck){
-        NbtCompound nbt = deck.getOrCreateNbt();
-        int storedMana = nbt.getInt(MANA_STORAGE_NBTKEY);
+        int storedMana = deck.getOrDefault(BCComponents.MANA_STORAGE, 0);
         user.removeStatusEffect(BCStatusEffects.MANA);
         if(storedMana > 0) {
             user.addStatusEffect(BCStatusEffect.buildGradualFalloffStatusEffectInstance(BCStatusEffects.MANA,
                     600, 200, storedMana - 1, false, false, false));
         }
-        nbt.remove(MANA_STORAGE_NBTKEY);
+        deck.remove(BCComponents.MANA_STORAGE);
     }
+
     private void deactivateDeck(PlayerEntity user, ItemStack deck) {
-        NbtCompound nbt = deck.getOrCreateNbt();
         //destroy all deck-owned BattleCardItems
         PlayerInventory inv = user.getInventory();
         UUID deckUUID = getOrCreateUUID(deck);
-        nbt.remove(CARD_OWNER_UUID_NBTKEY);
+        deck.remove(BCComponents.CARD_OWNER);
         for (int i = 0; i < inv.size(); i++) {
             ItemStack stack = inv.getStack(i);
-            if(stack != deck && stack.getItem() instanceof BattleCardItem){
-                NbtCompound cardNbt = stack.getNbt();
-                if(cardNbt != null && cardNbt.contains(CARD_OWNER_UUID_NBTKEY) && cardNbt.getUuid(CARD_OWNER_UUID_NBTKEY).compareTo(deckUUID) == 0){
-                    inv.removeStack(i);
-                }
+            if(stack != deck && stack.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(stack))){
+                inv.removeStack(i);
             }
         }
         // clear the draw pile
-        nbt.remove(DECK_DRAWPILE_NBTKEY);
+        deck.remove(BCComponents.DRAW_PILE);
         //go on a long cooldown
         user.getItemCooldownManager().set(deck.getItem(),200);
         user.getItemCooldownManager().set(BCItems.BATTLECARD,200);
         //release items from hotbar storage and swap mana, if active rather than paused
-        if(nbt.contains(HOTBAR_STORAGE_NBTKEY)) {
+        if(deck.contains(BCComponents.HOTBAR_STORAGE)) {
             releaseMana(user,deck);
             releaseHotbar(user, deck);
         }
         //if paused rather than active, just forfeit the stored mana
         else{
-            nbt.remove(MANA_STORAGE_NBTKEY);
+            deck.remove(BCComponents.MANA_STORAGE);
         }
     }
 
     private void releaseHotbar(PlayerEntity user, ItemStack deck) {
         PlayerInventory inventory = user.getInventory();
-        NbtCompound nbt = deck.getOrCreateNbt();
-        int oldDeckPosition = nbt.getInt(HOTBAR_POSITION_NBTKEY);
+        int oldDeckPosition = deck.getOrDefault(BCComponents.HOTBAR_POSITION, -1);
         int deckPosition = inventory.getSlotWithStack(deck);
-        if(oldDeckPosition >= 0 && oldDeckPosition < 9 && deckPosition >= 0 && deckPosition < 9){
+        boolean restoreDeckPosition = oldDeckPosition >= 0 && oldDeckPosition < HOTBAR_SIZE
+                && deckPosition >= 0 && deckPosition < HOTBAR_SIZE;
+        if(restoreDeckPosition){
             inventory.removeStack(deckPosition);
         }
-        if (nbt.contains(HOTBAR_STORAGE_NBTKEY)) {
-            NbtList nbtList = nbt.getList(HOTBAR_STORAGE_NBTKEY, NbtElement.COMPOUND_TYPE);
-            int i = 0;
-            while (!nbtList.isEmpty()) {
-                ItemStack item = ItemStack.fromNbt((NbtCompound) nbtList.remove(0));
+        List<ItemStack> hotbar = deck.get(BCComponents.HOTBAR_STORAGE);
+        if (hotbar != null) {
+            for (int i = 0; i < hotbar.size(); i++) {
+                ItemStack item = hotbar.get(i).copy();
                 if (!item.isEmpty()) {
-                    if (inventory.getStack(i) != ItemStack.EMPTY) {
+                    if (!inventory.getStack(i).isEmpty()) {
                         user.dropItem(inventory.removeStack(i), true);
                     }
                     if (!inventory.insertStack(i, item)) {
                         user.dropItem(item, true);
                     }
                 }
-                i++;
             }
-            nbt.remove(HOTBAR_STORAGE_NBTKEY);
+            deck.remove(BCComponents.HOTBAR_STORAGE);
         }
-        if(oldDeckPosition >= 0 && oldDeckPosition < 9 && deckPosition >= 0 && deckPosition < 9) {
-            if (inventory.getStack(oldDeckPosition) != ItemStack.EMPTY) {
+        deck.remove(BCComponents.HOTBAR_POSITION);
+        if(restoreDeckPosition) {
+            if (!inventory.getStack(oldDeckPosition).isEmpty()) {
                 user.dropItem(inventory.removeStack(oldDeckPosition), true);
             }
             inventory.setStack(oldDeckPosition, deck);
@@ -240,17 +222,13 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         user.getItemCooldownManager().set(deck.getItem(),10);
         user.getItemCooldownManager().set(BCItems.BATTLECARD,10);
         //to pause a deck, we must find our owned cards and put them back on top of the deck to redraw
-        NbtCompound nbt = deck.getOrCreateNbt();
         PlayerInventory inv = user.getInventory();
         UUID deckUUID = getOrCreateUUID(deck);
         for (int i = inv.size()-1; i >= 0; i--) {
             ItemStack stack = inv.getStack(i);
-            if(stack != deck && stack.getItem() instanceof BattleCardItem){
-                NbtCompound cardNbt = stack.getNbt();
-                if(cardNbt != null && cardNbt.contains(CARD_OWNER_UUID_NBTKEY) && cardNbt.getUuid(CARD_OWNER_UUID_NBTKEY).compareTo(deckUUID) == 0){
-                    inv.removeStack(i);
-                    returnCard(nbt,stack);
-                }
+            if(stack != deck && stack.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(stack))){
+                inv.removeStack(i);
+                returnCard(deck,stack);
             }
         }
         //once we have done so, we can releaseHotbar, finishing the transition to a Paused deck
@@ -268,14 +246,10 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
     }
 
     private UUID getOrCreateUUID(ItemStack deck){
-        NbtCompound nbt = deck.getOrCreateNbt();
-        UUID deck_UUID;
-        if(nbt.containsUuid(CARD_OWNER_UUID_NBTKEY)){
-            deck_UUID = nbt.getUuid(CARD_OWNER_UUID_NBTKEY);
-        }
-        else{
+        UUID deck_UUID = deck.get(BCComponents.CARD_OWNER);
+        if(deck_UUID == null){
             deck_UUID = UUID.randomUUID();
-            nbt.putUuid(CARD_OWNER_UUID_NBTKEY,deck_UUID);
+            deck.set(BCComponents.CARD_OWNER, deck_UUID);
         }
         return deck_UUID;
     }
@@ -284,7 +258,7 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         //find an empty slot. return false if cant
         PlayerInventory inv = user.getInventory();
         int emptySlot = inv.getEmptySlot();
-        if(emptySlot == -1 || emptySlot >= 9){
+        if(emptySlot == -1 || emptySlot >= HOTBAR_SIZE){
             return false;
         }
         //drawCard
@@ -294,14 +268,11 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         // also, check if any owned cards are left on the hotbar. If not, deactivate the deck.
         if(card == null){
             boolean deactivate = true;
-            for (int i = 0; i < 9; i++) {
+            for (int i = 0; i < HOTBAR_SIZE; i++) {
                 ItemStack item = inv.getStack(i);
-                if(item.getItem() instanceof BattleCardItem) {
-                    NbtCompound nbt = inv.getStack(i).getNbt();
-                    if (nbt != null && nbt.containsUuid(CARD_OWNER_UUID_NBTKEY) && nbt.getUuid(CARD_OWNER_UUID_NBTKEY).compareTo(deckUUID) == 0){
-                        deactivate = false;
-                        break;
-                    }
+                if(item.getItem() instanceof BattleCardItem && deckUUID.equals(CardOwningItem.getOwner(item))) {
+                    deactivate = false;
+                    break;
                 }
             }
             if(deactivate){
@@ -311,19 +282,18 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         }
 
         //place card on hotbar
-        //return true;
         inv.insertStack(emptySlot,card);
         return true;
     }
 
     public ItemStack drawCard(ItemStack deck){
-        return popDrawPile(deck.getOrCreateNbt());
+        return popDrawPile(deck);
     }
 
     public void afterOwnedCardPlayed(World world, PlayerEntity user, ItemStack deck, ItemStack card){
         //If the card has the retain flag, remove the flag.
-        if(card.hasNbt() && card.getNbt().contains(RetainCardEffect.RETAIN_NBTKEY)){
-            card.removeSubNbt(RetainCardEffect.RETAIN_NBTKEY);
+        if(card.contains(BCComponents.RETAIN)){
+            card.remove(BCComponents.RETAIN);
         }
         else{
             //else, destroy played card.
@@ -333,45 +303,50 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         }
     }
 
-    protected void pushDrawPile(NbtCompound nbt, List<ItemStack> cards){
-        if (!nbt.contains(DECK_DRAWPILE_NBTKEY)) {
-            nbt.put(DECK_DRAWPILE_NBTKEY, new NbtList());
+    /** The draw pile as a mutable list of copies. The last entry is the top of the pile. */
+    protected List<ItemStack> copyDrawPile(ItemStack deck){
+        List<ItemStack> drawPile = new ArrayList<>();
+        for (ItemStack card : deck.getOrDefault(BCComponents.DRAW_PILE, List.<ItemStack>of())) {
+            drawPile.add(card.copy());
         }
-        NbtList nbtList = nbt.getList(DECK_DRAWPILE_NBTKEY, NbtElement.COMPOUND_TYPE);
+        return drawPile;
+    }
+
+    protected void setDrawPile(ItemStack deck, List<ItemStack> drawPile){
+        //an empty draw pile is kept (rather than removed) so a paused deck with an empty pile still reads as paused
+        deck.set(BCComponents.DRAW_PILE, List.copyOf(drawPile));
+    }
+
+    /** Puts cards on the bottom of the draw pile. */
+    protected void pushDrawPile(ItemStack deck, List<ItemStack> cards){
+        List<ItemStack> drawPile = copyDrawPile(deck);
         for(ItemStack card : cards){
-            NbtCompound itemNBT = new NbtCompound();
-            card.writeNbt(itemNBT);
-            nbtList.add(0, itemNBT);
+            drawPile.add(0, card.copy());
         }
-
+        setDrawPile(deck, drawPile);
     }
 
-    protected void pushDrawPile(NbtCompound nbt, ItemStack card){
-        if (!nbt.contains(DECK_DRAWPILE_NBTKEY)) {
-            nbt.put(DECK_DRAWPILE_NBTKEY, new NbtList());
-        }
-        NbtList nbtList = nbt.getList(DECK_DRAWPILE_NBTKEY, NbtElement.COMPOUND_TYPE);
-        NbtCompound itemNBT = new NbtCompound();
-        card.writeNbt(itemNBT);
-        nbtList.add(0, itemNBT);
+    /** Puts a card on the bottom of the draw pile. */
+    protected void pushDrawPile(ItemStack deck, ItemStack card){
+        pushDrawPile(deck, List.of(card));
     }
 
-    protected void returnCard(NbtCompound nbt, ItemStack card){
-        if (!nbt.contains(DECK_DRAWPILE_NBTKEY)) {
-            nbt.put(DECK_DRAWPILE_NBTKEY, new NbtList());
-        }
-        NbtList nbtList = nbt.getList(DECK_DRAWPILE_NBTKEY, NbtElement.COMPOUND_TYPE);
-        NbtCompound itemNBT = new NbtCompound();
-        card.writeNbt(itemNBT);
-        nbtList.add(itemNBT);
+    /** Puts a card on top of the draw pile, to be drawn next. */
+    protected void returnCard(ItemStack deck, ItemStack card){
+        List<ItemStack> drawPile = copyDrawPile(deck);
+        drawPile.add(card.copy());
+        setDrawPile(deck, drawPile);
     }
 
-    protected ItemStack popDrawPile(NbtCompound nbt){
-        NbtList nbtList = nbt.getList(DECK_DRAWPILE_NBTKEY, NbtElement.COMPOUND_TYPE);
-        if(nbtList.isEmpty()) {
+    /** Removes and returns the top card of the draw pile, or null if it is empty. */
+    protected ItemStack popDrawPile(ItemStack deck){
+        List<ItemStack> drawPile = copyDrawPile(deck);
+        if(drawPile.isEmpty()) {
             return null;
         }
-        return ItemStack.fromNbt((NbtCompound) nbtList.remove(nbtList.size()-1));
+        ItemStack card = drawPile.remove(drawPile.size()-1);
+        setDrawPile(deck, drawPile);
+        return card;
     }
 
     @Override
@@ -379,12 +354,8 @@ public class BattlecardsDeckItem extends BattlecardBundleItem implements Dyeable
         if(!(card.getItem() instanceof BattleCardItem)){
             return false;
         }
-        NbtCompound ownerNbt = owner.getNbt();
-        NbtCompound cardNbt = card.getNbt();
-        if(cardNbt != null && ownerNbt != null && cardNbt.contains(CARD_OWNER_UUID_NBTKEY) && ownerNbt.contains(CARD_OWNER_UUID_NBTKEY)){
-            return cardNbt.getUuid(CARD_OWNER_UUID_NBTKEY).compareTo(ownerNbt.getUuid(CARD_OWNER_UUID_NBTKEY)) == 0;
-        }
-        return false;
+        UUID ownerUUID = CardOwningItem.getOwner(owner);
+        return ownerUUID != null && ownerUUID.equals(CardOwningItem.getOwner(card));
     }
 
     //TODO: block the add/remove card functions while active

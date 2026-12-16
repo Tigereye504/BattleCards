@@ -14,8 +14,10 @@
         }
     },
     "result": {
-        "item": "battlecards:sleeve",
-        "data": {"battlecard_sleeve": "battlecards:basic_sleeves/redstone"},
-        "count": 8
+        "id": "battlecards:sleeve",
+        "count": 8,
+        "components": {
+            "battlecards:sleeve_id": "battlecards:basic_sleeves/redstone"
+        }
     }
 }

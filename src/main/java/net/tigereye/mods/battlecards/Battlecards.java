@@ -25,10 +25,12 @@ public class Battlecards implements ModInitializer {
         AutoConfig.register(BCConfig.class, GsonConfigSerializer::new);
         CONFIG = AutoConfig.getConfigHolder(BCConfig.class).getConfig();
 
+        BCComponents.register();
         BCEntities.register();
         BCEffectSerializers.register();
         BCItems.register();
         BCStatusEffects.register();
+        BCLoot.register();
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(CardManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(SleeveManager.INSTANCE);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(BoosterPackManager.INSTANCE);

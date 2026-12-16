@@ -2,3 +2,4 @@ accessWidener	v1	named
 
 accessible    method    net/minecraft/entity/projectile/PersistentProjectileEntity    canHit    (Lnet/minecraft/entity/Entity;)Z
 accessible field net/minecraft/entity/LivingEntity lastDamageTaken F
+accessible method net/minecraft/entity/projectile/PersistentProjectileEntity setPierceLevel (B)V

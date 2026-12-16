@@ -1,12 +1,12 @@
 {
   "parent": "battlecards:root",
   "criteria": {
-    "find_deck": {
+    "find_cardfetti": {
       "conditions": {
         "items": [
           {
             "items": [
-              "battlecards:deck"
+              "battlecards:cardfetti"
             ]
           }
         ]
@@ -17,21 +17,21 @@
   "display": {
     "announce_to_chat": true,
     "description": {
-      "text": "Find or craft a Deck.\n\nCards outside of a deck can be used, but have long cooldowns and high mana costs."
+      "text": "Rip apart an unwanted card.\n\nDestroyed cards can be used as fuel for furnaces or directly as occult sacrifices."
     },
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "battlecards:deck"
+      "id": "battlecards:cardfetti"
     },
     "show_toast": true,
     "title": {
-      "text": "The Vessel"
+      "text": "The Sacrifice"
     }
   },
   "requirements": [
     [
-      "find_deck"
+      "find_cardfetti"
     ]
   ]
 }

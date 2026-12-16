@@ -26,12 +26,13 @@ public class PrebuiltDeckManager implements SimpleSynchronousResourceReloadListe
 
     @Override
     public Identifier getFabricId() {
-        return new Identifier(Battlecards.MODID, RESOURCE_LOCATION);
+        return Identifier.of(Battlecards.MODID, RESOURCE_LOCATION);
     }
 
     @Override
     public void reload(ResourceManager manager) {
         lootTableInjections.clear();
+        prebuiltDecks.clear();
         Battlecards.LOGGER.info("Loading decks.");
         manager.findResources(RESOURCE_LOCATION, path -> path.getPath().endsWith(".json")).forEach((id,resource) -> {
             try(InputStream stream = resource.getInputStream()) {

@@ -17,7 +17,7 @@ public class BlankBattleCard implements BattleCard {
 
     @Override
     public Identifier getID() {
-        return new Identifier("");
+        return Identifier.of("");
     }
 
     @Override

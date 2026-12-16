@@ -1,8 +1,7 @@
 {
   "criteria": {
     "got_deck": {
-      "conditions": {
-      },
+      "conditions": {},
       "trigger": "minecraft:tick"
     }
   },
@@ -15,7 +14,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "item": "battlecards:battlecard"
+      "id": "battlecards:battlecard"
     },
     "show_toast": false,
     "title": {

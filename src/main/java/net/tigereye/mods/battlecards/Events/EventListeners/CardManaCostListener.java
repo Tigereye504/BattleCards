@@ -35,9 +35,6 @@ public class CardManaCostListener {
     }
 
     public static int applyCardOwnership(Entity user, ItemStack stack, BattleCard card, int cost, boolean forDisplay) {
-        if(stack.hasNbt()) {
-            return stack.getNbt().containsUuid(CardOwningItem.CARD_OWNER_UUID_NBTKEY) ? cost : cost * 2;
-        }
-        return cost;
+        return CardOwningItem.isCardOwned(stack) ? cost : cost * 2;
     }
 }
