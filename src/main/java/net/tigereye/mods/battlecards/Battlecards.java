@@ -31,6 +31,7 @@ public class Battlecards implements ModInitializer {
         BCEffectSerializers.register();
         BCItems.register();
         BCVillagers.register();
+        BCStructures.register();
         BCStatusEffects.register();
         BCLoot.register();
         BCCriteria.register();

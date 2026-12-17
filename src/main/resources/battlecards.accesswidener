@@ -4,3 +4,4 @@ accessible    method    net/minecraft/entity/projectile/PersistentProjectileEnti
 accessible field net/minecraft/entity/LivingEntity lastDamageTaken F
 accessible method net/minecraft/entity/projectile/PersistentProjectileEntity setPierceLevel (B)V
 accessible field net/minecraft/item/ItemGroups displayContext Lnet/minecraft/item/ItemGroup$DisplayContext;
+accessible field net/minecraft/structure/pool/StructurePool elements Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
