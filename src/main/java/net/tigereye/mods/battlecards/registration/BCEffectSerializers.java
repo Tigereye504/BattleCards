@@ -3,10 +3,12 @@ package net.tigereye.mods.battlecards.registration;
 import net.tigereye.mods.battlecards.CardEffects.*;
 import net.tigereye.mods.battlecards.CardEffects.blockEffects.BlocksInDiskEffect;
 import net.tigereye.mods.battlecards.CardEffects.blockEffects.BlocksInListEffect;
+import net.tigereye.mods.battlecards.CardEffects.blockEffects.MineBlockEffect;
 import net.tigereye.mods.battlecards.CardEffects.blockEffects.ReplaceBlockEffect;
 import net.tigereye.mods.battlecards.CardEffects.blockEffects.SnapBlockPosToSurface;
 import net.tigereye.mods.battlecards.CardEffects.delivery.EntitiesInRadiusEffect;
 import net.tigereye.mods.battlecards.CardEffects.delivery.MeleeEffect;
+import net.tigereye.mods.battlecards.CardEffects.delivery.TargetBlockEffect;
 import net.tigereye.mods.battlecards.CardEffects.delivery.ThrowCardEffect;
 import net.tigereye.mods.battlecards.CardEffects.entityEffects.*;
 import net.tigereye.mods.battlecards.CardEffects.modifiers.*;
@@ -20,6 +22,7 @@ public class BCEffectSerializers {
         CardSerializer.registerCardEffectSerializer("melee",new MeleeEffect.Serializer());
         CardSerializer.registerCardEffectSerializer("throw_card",new ThrowCardEffect.Serializer());
         CardSerializer.registerCardEffectSerializer("entities_in_radius",new EntitiesInRadiusEffect.Serializer());
+        CardSerializer.registerCardEffectSerializer("target_block",new TargetBlockEffect.Serializer());
         //modifiers
         CardSerializer.registerCardEffectSerializer("if_grounded",new IfGroundedCondition.Serializer());
         CardSerializer.registerCardEffectSerializer("if_status",new IfStatusCondition.Serializer());
@@ -62,6 +65,7 @@ public class BCEffectSerializers {
         CardSerializer.registerCardEffectSerializer("blocks_in_disk",new BlocksInDiskEffect.Serializer());
         CardSerializer.registerCardEffectSerializer("blocks_in_list",new BlocksInListEffect.Serializer());
         CardSerializer.registerCardEffectSerializer("snap_block_pos_to_surface",new SnapBlockPosToSurface.Serializer());
+        CardSerializer.registerCardEffectSerializer("mine_block",new MineBlockEffect.Serializer());
 
         CardSerializer.registerCardEffectSerializer("retain",new RetainCardEffect.Serializer());
         CardSerializer.registerCardEffectSerializer("despawn_card_projectile", new DespawnCardProjectileEffect.Serializer());

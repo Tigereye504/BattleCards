@@ -175,8 +175,7 @@ Sorrowful Sabotage
  -Self harm
     Embrace the Storm: Q:? A(?): root in place for a second, then be struck by lightning and gain POWWA
  -Explosions
-    Self Destruct: Q: Suffer 4 self-harm to produce a moderate explosion on self A(1): Suffer 20 self-harm to produce a powerful explosion on self
-    Break:
+E   Self Destruct: Q: Suffer 4 self-harm to produce a moderate explosion on self A(1): Suffer 20 self-harm to produce a powerful explosion on self
 
 
 TODO: Endermen and Phantoms (Tier 1)

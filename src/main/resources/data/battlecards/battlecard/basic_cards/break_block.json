@@ -1,0 +1,34 @@
+{
+  "id": "battlecards:basic_cards/break_block",
+  "quickKeywords": ["World Editing"],
+  "quickEffects": [
+    {
+      "effect": "target_block",
+      "onBlockHit": [
+        {
+          "effect": "mine_block",
+          "onBreak": [
+            {
+              "effect": "gain_mana",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cost": 3,
+  "chargeKeywords": ["World Editing"],
+  "chargeEffects": [
+    {
+      "effect": "target_block",
+      "onBlockHit": [
+        {
+          "effect": "mine_block",
+          "tier": 2,
+          "strength": 100
+        }
+      ]
+    }
+  ]
+}

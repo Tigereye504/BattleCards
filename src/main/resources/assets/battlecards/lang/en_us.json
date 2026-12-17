@@ -44,6 +44,7 @@
   "card.battlecards.tooltip.modify_hunger.set": "set to %d hunger and %d saturation",
   "card.battlecards.tooltip.gain_mana": "Gain %d mana",
   "card.battlecards.tooltip.melee": "Melee Attack",
+  "card.battlecards.tooltip.target_block": "Target Block:",
   "card.battlecards.tooltip.status": "Apply %s magnitude %d for %d ticks.",
   "card.battlecards.tooltip.target_user": "Self:",
   "card.battlecards.tooltip.lifesteal": "%d lifesteal",
@@ -56,6 +57,10 @@
   "card.battlecards.tooltip.transfer_status_count": "Transfer %d status effects",
 
   "card.battlecards.tooltip.replace_block": "Replace block under %d res with %s",
+  "card.battlecards.tooltip.mine_block": "Mine block (tier %s, strength %s)",
+  "card.battlecards.tooltip.mine_block.silk_touch": "with Silk Touch",
+  "card.battlecards.tooltip.mine_block.fortune": "with Fortune %s",
+  "card.battlecards.tooltip.mine_block.on_break": "On break:",
   "card.battlecards.tooltip.blocks_in_disk": "For %d block positions in disk:",
   "card.battlecards.tooltip.blocks_in_list": "For %d block positions:",
   "card.battlecards.tooltip.snap_block_pos_to_surface": "Snap up to %d down or %d up to surface",
@@ -377,6 +382,9 @@
   "card.battlecards.skeleton_pack/rough_em_up": "Rough 'em Up",
   "card.battlecards.skeleton_pack/rough_em_up.quick": "Weak non-sweeping melee, inflict Slowness for 5 seconds. 1 mana on hit.",
   "card.battlecards.skeleton_pack/rough_em_up.charge": "Weak non-sweeping melee, inflict escalating Weakness and Slowness for 5 seconds. Retain.",
+  "card.battlecards.basic_cards/break_block": "Break Block",
+  "card.battlecards.basic_cards/break_block.quick": "Break the target block. Gain 1 mana if it breaks.",
+  "card.battlecards.basic_cards/break_block.charge": "Break the target block with iron-tier mining and 100 strength.",
 
   "boosterpack.battlecards.illager_pack/johnny/booster_pack": "Way of Reaping II",
   "card.battlecards.illager_pack/johnny/blood_for_blood": "Blood for Blood",
