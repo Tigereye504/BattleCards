@@ -11,4 +11,9 @@ public class BCConfig implements ConfigData {
     //TODO: language
     public float VARIANT_ART_BASE_CHANCE = 0.05f;
     public float VARIANT_ART_BASE_CHANCE_PER_LUCK = 0.01f;
+    //partial mining progress from mine_block effects
+    public int MINING_PROGRESS_RETENTION_TICKS = 100;
+    public float MINING_PROGRESS_DECAY_PER_HARDNESS_PER_TICK = 0.3f;
+    //if true, players who stop mining a block before it breaks leave their progress behind for later hits
+    public boolean RETAIN_VANILLA_MINING_PROGRESS = true;
 }

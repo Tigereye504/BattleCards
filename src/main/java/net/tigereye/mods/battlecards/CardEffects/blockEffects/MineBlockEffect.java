@@ -43,7 +43,8 @@ import java.util.List;
  * <p>
  * tier: 0 = wood/gold, 1 = stone, 2 = iron, 3+ = diamond/netherite (vanilla needs_*_tool tags).
  * If the tier is too low for a block that requires a tool, nothing drops and strength is reduced by 85%.
- * strength: the block breaks if strength >= hardness * 30, otherwise nothing happens.
+ * strength: added to the block's mining progress (see BlockMiningProgress); the block breaks once the total
+ * reaches hardness * 30. The hit that finishes the block decides drops, tier and break credit.
  * Blocks with negative hardness (bedrock, barriers) never break.
  * <p>
  * Players go through vanilla's protection checks (spawn protection, adventure mode, operator blocks)
@@ -51,8 +52,8 @@ import java.util.List;
  */
 public class MineBlockEffect implements CardEffect, CardTooltipNester {
 
-    private static final float HARDNESS_MULTIPLIER = 30;
-    private static final float UNSUITABLE_TOOL_MULTIPLIER = 0.15f;
+    private static final float HARDNESS_MULTIPLIER = BlockMiningProgress.PROGRESS_PER_HARDNESS;
+    private static final float UNSUITABLE_TOOL_MULTIPLIER = 0.3f;
 
     CardScalar tier = new ConstantScalarEffect(0);
     CardScalar strength = new ConstantScalarEffect(50);
@@ -82,9 +83,19 @@ public class MineBlockEffect implements CardEffect, CardTooltipNester {
 
         boolean canHarvest = !state.isToolRequired() || isTierSufficient(state, (int) Math.floor(tier.getValue(pContext, context)));
         float effectiveStrength = strength.getValue(pContext, context) * (canHarvest ? 1 : UNSUITABLE_TOOL_MULTIPLIER);
-        if (effectiveStrength < hardness * HARDNESS_MULTIPLIER) {
+        if (effectiveStrength <= 0 || !canModify(world, user, pos, state)) {
             return;
         }
+
+        // Add to any progress left by earlier hits; if it still isn't enough, record it and wait for more.
+        float required = hardness * HARDNESS_MULTIPLIER;
+        float progress = BlockMiningProgress.getProgress(world, pos, state) + effectiveStrength;
+        if (progress < required) {
+            BlockMiningProgress.setProgress(world, pos, state, hardness, required, progress);
+            return;
+        }
+        // The finishing hit decides drops and break credit. If the break is then cancelled, the progress is lost.
+        BlockMiningProgress.clear(world, pos);
 
         ItemStack tool = createTool(world, (int) Math.floor(fortune.getValue(pContext, context)));
         boolean broken = user instanceof ServerPlayerEntity player
@@ -122,17 +133,26 @@ public class MineBlockEffect implements CardEffect, CardTooltipNester {
                 .ifPresent(entry -> tool.addEnchantment(entry, level));
     }
 
+    /**
+     * Protection checks that apply before any progress is made: operator blocks, spawn protection and adventure mode
+     * for players, the mobGriefing gamerule for everything else. Claim mods using PlayerBlockBreakEvents only get
+     * their say when the block would actually break.
+     */
+    private static boolean canModify(ServerWorld world, Entity user, BlockPos pos, BlockState state) {
+        if (user instanceof ServerPlayerEntity player) {
+            if (state.getBlock() instanceof OperatorBlock && !player.isCreativeLevelTwoOp()) {
+                return false;
+            }
+            return world.canPlayerModifyAt(player, pos)
+                    && !player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode());
+        }
+        return world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+    }
+
     /** Mirrors ServerPlayerInteractionManager.tryBreakBlock, using our stand-in tool instead of the held item.
        @return true if the block was removed. */
     private static boolean breakAsPlayer(ServerWorld world, ServerPlayerEntity player, BlockPos pos, BlockState state, boolean canHarvest, ItemStack tool) {
         Block block = state.getBlock();
-        if (block instanceof OperatorBlock && !player.isCreativeLevelTwoOp()) {
-            return false;
-        }
-        if (!world.canPlayerModifyAt(player, pos)
-                || player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode())) {
-            return false;
-        }
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, blockEntity)) {
             PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, blockEntity);
@@ -157,9 +177,6 @@ public class MineBlockEffect implements CardEffect, CardTooltipNester {
 
     /** @return true if the block was removed. */
     private static boolean breakAsNonPlayer(ServerWorld world, Entity user, BlockPos pos, BlockState state, boolean canHarvest, ItemStack tool) {
-        if (!world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
-            return false;
-        }
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (!world.breakBlock(pos, false, user)) {
             return false;

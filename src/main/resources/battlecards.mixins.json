@@ -13,6 +13,7 @@
     "ScreenHandlerMixin",
     "ServerPlayNetworkHandlerMixin",
     "ServerPlayerEntityMixin",
+    "ServerPlayerInteractionManagerMixin",
     "SlotMixin",
     "WitherEntityMixin"
   ],

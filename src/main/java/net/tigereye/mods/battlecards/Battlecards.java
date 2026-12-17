@@ -6,6 +6,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resource.ResourceType;
 import net.tigereye.mods.battlecards.BoosterPacks.Json.BoosterPackManager;
+import net.tigereye.mods.battlecards.CardEffects.blockEffects.BlockMiningProgress;
+import net.tigereye.mods.battlecards.CardEffects.blockEffects.VanillaMiningCompat;
 import net.tigereye.mods.battlecards.CardSleeves.Json.SleeveManager;
 import net.tigereye.mods.battlecards.Cards.Json.CardManager;
 import net.tigereye.mods.battlecards.Config.BCConfig;
@@ -41,6 +43,8 @@ public class Battlecards implements ModInitializer {
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(PrebuiltDeckManager.INSTANCE);
         BCListeners.register();
         DataSync.register();
+        BlockMiningProgress.register();
+        VanillaMiningCompat.register();
     }
 }
 

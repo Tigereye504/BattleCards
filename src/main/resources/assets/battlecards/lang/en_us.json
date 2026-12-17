@@ -494,5 +494,8 @@
   "sleeve.battlecards.desc.charge_header": "Sleeve Effect: On Charge Action:",
 
   "text.autoconfig.battlecards.BOOSTER_PACK_BASE_UPGRADE_CHANCE": "Booster Pack Base Card Rarity Upgrade Chance",
-  "text.autoconfig.battlecards.BOOSTER_PACK_LUCK_SCALING_UPGRADE_CHANCE": "Booster Pack Luck Scaling Card Rarity Upgrade Chance"
+  "text.autoconfig.battlecards.BOOSTER_PACK_LUCK_SCALING_UPGRADE_CHANCE": "Booster Pack Luck Scaling Card Rarity Upgrade Chance",
+  "text.autoconfig.battlecards.MINING_PROGRESS_RETENTION_TICKS": "Partial Mining Progress Retention (ticks)",
+  "text.autoconfig.battlecards.MINING_PROGRESS_DECAY_PER_HARDNESS_PER_TICK": "Partial Mining Progress Decay per Hardness per Tick",
+  "text.autoconfig.battlecards.RETAIN_VANILLA_MINING_PROGRESS": "Retain Progress When a Player Stops Mining"
 }
