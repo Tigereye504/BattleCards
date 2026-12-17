@@ -1,0 +1,60 @@
+{
+  "id": "battlecards:creeper_pack/self_destruct",
+  "quickComment": "3 budget + 2 self harm, 2 damage + 1 mana + 2 AoE",
+  "quickKeywords": ["Attack","Area Of Effect","Mana Generator"],
+  "quickEffects": [
+    {
+      "effect": "entities_in_radius",
+      "radius": 3,
+      "targetUser": false,
+      "effects": [
+        {
+          "effect": "damage",
+          "amount": {"effect": "addition_scalar", "a": 11, "b":
+          {"effect": "multiplication_scalar", "a": -3, "b":
+          {"effect": "bounding_scalar", "low": 2, "value":
+          {"effect":"distance_to_target_scalar","userElseTrackedEntity":true}}}},
+          "comment": "This is 'AoE damage with falloff' - an explosion.",
+          "comment2": "It deals 5 damage out to 2 blocks decaying to 2 damage at 3 blocks.",
+          "damageType": "minecraft:explosion"
+        },
+        {
+          "effect": "gain_mana",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "effect": "modify_health",
+      "amount": -5,
+      "damageType": "minecraft:player_attack"
+    }
+  ],
+  "cost": 1,
+  "chargeComment": "1 base + 1 mana + 10 budget, 8 damage + 4 AoE",
+  "chargeKeywords": ["Attack","Projectile","Area Of Effect"],
+  "chargeEffects": [
+    {
+      "effect": "entities_in_radius",
+      "radius": 12,
+      "targetUser": false,
+      "effects": [
+        {
+          "effect": "damage",
+          "amount": {"effect": "addition_scalar", "a": 25, "b":
+          {"effect": "multiplication_scalar", "a": -2, "b":
+          {"effect": "bounding_scalar", "low": 4, "value":
+          {"effect":"distance_to_target_scalar","userElseTrackedEntity":true}}}},
+          "comment": "This is 'AoE damage with falloff' - an explosion.",
+          "comment2": "It deals 17 damage out to 4 blocks decaying to 1 damage at 12 blocks.",
+          "damageType": "minecraft:explosion"
+        }
+      ]
+    },
+    {
+      "effect": "modify_health",
+      "amount": -20,
+      "damageType": "minecraft:player_attack"
+    }
+  ]
+}

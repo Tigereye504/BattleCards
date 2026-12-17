@@ -9,7 +9,7 @@ Or I could simply, have all projectile cards throw cards, and just upgrade the s
 Cards will drop in Booster Packs, which will usually be related to the dropping mob.
 Likely, any mob can drop a generic pack. That way killing modded critters is still worth something.
 
-This mod is problably just going to be the mechanics and projectiles and such. Content will be provided in Sets
+This mod is probably just going to be the mechanics and projectiles and such. Content will be provided in Sets
 
 If stuff starts acting strange, consider:
 Make CardEffects and BattleCardProjectiles NBT serializable.
@@ -39,8 +39,7 @@ In this case, the intent is that unwanted card/packs can be used as either furna
 or as luck boosters for other card packs (for those who just want different cards)
 it could also serve as a secondary currency for the TCG villager, who sells booster packs, set boxes, and possibly starter decks
 TODO: set boxes
-TODO: profession block for TCG villager
-TODO: TCG villager
+TODO: profession block for TCG villager - cardfetti block used as placeholder
 to reduce inventory bloat, the cards/packs should be rendered down to a homogenized form.
 torn up cards (cardfetti?), magic dust... I like cardfetti. the idea that sprinkling it over packs is how you luck boost them tickles me
 cardfetti would stack to 64, would burn rather poorly (you can get a lot of it) and would need to be compressible. Possibly twice.
@@ -66,7 +65,7 @@ A - art added
 C - complete
 
 
-Horrors of the Night Series (Nighttime Mobs)
+Horrors of the Night Series (Nighttime Mobs, Tier 0)
  Hordes of Rot (Zombies, Husks, Drowned)
 
     --Common--
@@ -102,7 +101,7 @@ C   Reinforced X: +(2*X) Armor Toughness.
     --Debuffs--
 C   Undead: Healed by Instant Harm, Harmed by Instant Health. Burn In Sunlight.
 
- Deadfellows (Skeletons, Strays)
+ Deadfellows (Skeletons, Strays, Tier 0)
  --names sound like mafia-lingo
  --flighty movement, with trickshot arrows that pay out more for skillful positioning
 C   Rattle 'em - Q: Shoot three weak arrows in rapid succession, 1 mana per hit - A(3): Shoot 5 arrows in very rapid succession
@@ -124,14 +123,14 @@ C   Frigid Aside (R) - arrow draws line of slowing damage, freeze water and lava
 C   Frozen Assets (R) - shoot an arrow that freezes into an ice block moments after firing, which then erupts into many murderous arrows
 C   Put 'em on Ice - encase target in ice on hit
 
-C Venom and Fang (Spiders, Cave Spiders, maybe other bugs like silverfish)
+C Venom and Fang (Spiders, Cave Spiders)
 
 TODO: design Wither and Wither Skeleton cards
-Dark Triad (Wither Skeletons, Wither)
- --names come from gang-related (especially asian gang) and 'dark triad' mental trait related terms/phrases.
+Dark Triad (Wither Skeletons, Wither, Tier 2)
+ --names come from gang-related (especially Asian gang) and 'dark triad' mental trait related terms/phrases.
 ET  Rough 'em up - Q: Weak non-sweeping Melee Attack, 1 Mana on hit, inflict Slowness 1 for 5 seconds. - A(2): Weak Non-Sweeping melee attack inflicts escalating Weakness and Slowness for 5 seconds. Retain.
 
-The Way of Reaping I (Vindicators and Ravagers)
+The Way of Reaping I (Vindicators and Ravagers, Tier 2)
  --Axe pillagers use aggressive movement, trade blows, and seek revenge
  -Lunging Combo Attacks
 C   Longsword (R) - Q: Weak melee, 2 mana - A(3): Strong lunging strike throws targets. Refund 2 and Retain on miss.
@@ -159,7 +158,7 @@ C   Stability - Q: Gain Stability for 10 seconds. - A(2): Gain Stability for 30 
 C   Crushing Iron - Q: Moderate focused melee, 2 mana - A(8): Very Deadly focused melee grants up to 10 Absorption on hit.
 C   Rend In Twain (R) - Q: Moderate focused melee, 2 mana - A(4): Deadly focused melee is Catastrophic against low health targets.
 
-The Way of Reaping II (Pillagers, Witches, and Evokers)
+The Way of Reaping II (Pillagers, Witches, and Evokers, Tier 2)
  --Pillagers like to bunker down and perforate foes from a bunker
  -low mobility, high damage bolts that shatter defenses
     Overdraw: escalating damage buff
@@ -170,13 +169,23 @@ The Way of Reaping II (Pillagers, Witches, and Evokers)
  --Witches..?
 XX  Overrun (see above)
 
-TODO: Endermen and Phantoms
-TODO: Blazes and Ghasts
-TODO: Pigmen
-TODO: Villagers and Iron Golems
-TODO: Snow Golems
-TODO: Guardians
-TODO: The Enderdragon
+TODO: Creepers and Silverfish (Tier 1)
+Sorrowful Sabotage
+ --Self harm, expensive and destructive/indescriminate attacks (especially exploding), block breaking
+ -Self harm
+    Embrace the Storm: Q:? A(?): root in place for a second, then be struck by lightning and gain POWWA
+ -Explosions
+    Self Destruct: Q: Suffer 4 self-harm to produce a moderate explosion on self A(1): Suffer 20 self-harm to produce a powerful explosion on self
+    Break:
+
+
+TODO: Endermen and Phantoms (Tier 1)
+TODO: Blazes and Ghasts (Tier 2)
+TODO: Pigmen (Tier 1)
+TODO: Villagers and Iron Golems (Tier 1)
+TODO: Snow Golems (Tier 1)
+TODO: Guardians (Tier 2)
+TODO: The Enderdragon (Not in Stores)
 
 
 

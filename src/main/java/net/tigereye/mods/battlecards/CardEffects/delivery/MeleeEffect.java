@@ -67,7 +67,7 @@ public class MeleeEffect implements CardEffect, CardTooltipNester {
                 targetsInCone.add(possibleTarget);
             }
         }
-        //TODO: Then take the nearest foe in cone that passes a 'line of sight' check. For now, keep that relatively simple;
+        //Then take the nearest foe in cone that passes a 'line of sight' check. For now, keep that relatively simple;
         // a raycast towards each of the target's corners and center. On any hit, the target was targetable.
 
         //apply card effects to all hit entities
