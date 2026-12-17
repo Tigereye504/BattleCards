@@ -8,6 +8,7 @@
     "CobwebBlockMixin",
     "EntityMixin",
     "EntityPredicateMixin",
+    "LivingEntityInvoker",
     "LivingEntityMixin",
     "ScreenHandlerMixin",
     "ServerPlayNetworkHandlerMixin",

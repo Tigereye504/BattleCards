@@ -7,7 +7,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 import net.tigereye.mods.battlecards.CardEffects.context.CardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.context.PersistentCardEffectContext;
 import net.tigereye.mods.battlecards.CardEffects.interfaces.CardEffect;
@@ -15,6 +14,7 @@ import net.tigereye.mods.battlecards.CardEffects.interfaces.CardTooltipNester;
 import net.tigereye.mods.battlecards.CardEffects.scalar.CardScalar;
 import net.tigereye.mods.battlecards.CardEffects.json.CardEffectSerializer;
 import net.tigereye.mods.battlecards.Cards.Json.CardSerializer;
+import net.tigereye.mods.battlecards.Mixin.LivingEntityInvoker;
 
 import java.util.List;
 
@@ -35,12 +35,9 @@ public class ModifyAbsorptionEffect implements CardEffect, CardTooltipNester {
         }
         if(target instanceof LivingEntity livingEntity) {
             float totalAmount = amount.getValue(pContext, context) + (scalingAmount.getValue(pContext, context)*context.scalar);
-            if(modifyElseSet) {
-                livingEntity.setAbsorptionAmount(livingEntity.getAbsorptionAmount() + totalAmount);
-            }
-            else{
-                livingEntity.setAbsorptionAmount(totalAmount);
-            }
+            float newAmount = modifyElseSet ? livingEntity.getAbsorptionAmount() + totalAmount : totalAmount;
+            //vanilla setAbsorptionAmount clamps to GENERIC_MAX_ABSORPTION (0 without the absorption status), so bypass it
+            ((LivingEntityInvoker) livingEntity).battlecards$setAbsorptionAmountUnclamped(Math.max(0, newAmount));
         }
     }
 
