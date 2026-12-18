@@ -166,16 +166,32 @@ The Way of Reaping II (Pillagers, Witches, and Evokers, Tier 2)
     Sundering Bolt: hard hitting and shreds armor.
  -lay traps to disrupt melee attackers
      Explosive Trap - mine that
- --Witches..?
-XX  Overrun (see above)
+ --Witches...?
 
 TODO: Creepers and Silverfish (Tier 1)
 Sorrowful Sabotage
- --Self harm, expensive and destructive/indescriminate attacks (especially exploding), block breaking
+ --Self harm, expensive and destructive/indescriminate attacks (especially exploding), block breaking, some misc
  -Self harm
-    Embrace the Storm: Q:? A(?): root in place for a second, then be struck by lightning and gain POWWA
+    Embrace the Storm: Q:? A(?): root in place for a second, then be struck by lightning and gain POWWA (Strength III?)
+    (most explosive cards)
  -Explosions
-E   Self Destruct: Q: Suffer 4 self-harm to produce a moderate explosion on self A(1): Suffer 20 self-harm to produce a powerful explosion on self
+E   Self Destruct: Q: Suffer 4 self-harm to produce a moderate explosion on self, gain mana per hit. A(1): Suffer 20 self-harm to produce a very deadly explosion on self
+    Implode: Q: Suffer 4 self-harm to produce a moderate explosion on self, pulling targets in. A(?) Suffer 4 self-harm to produce a very strong explosion that forcefully pulls targets in.
+    (R) Explosion: Q: Suffer 4 self-harm to produce a moderate explosion on self, gain mana per hit. A(10): Suffer 30 self-harm to produce a catastrophic explosion on self and destroy the terrain
+ -Mining
+    Burrow: Q: Mine block, on break retain. A(?): Mine block harder, on break retain.
+    Tunnel: Q: Mine block, on break retain. A(?): Mine 5 blocks in line.
+    Crush: Q: Mine block, gain 1 mana. A(?): Basic mining in 3x3 square
+    Blast Mining: Basic mining, gain 1 mana. A(?): Throw card. Basic mining in 5x5x5 cube after short delay.
+    Explosion: see above.
+ -Creeperisms
+    (R) Regrow: Q: Gain Regeneration for 5 seconds. A(4): Gain Slowness II, Regeneration II for 40 seconds.
+    Hisssssss: Gain Overdraw for 5 seconds. A(2): Gain Slowness I and Strength II for 15 seconds.
+ -Silverfishisms
+    Gnaw: Q: weak melee, 1 mana, retain. A(3): Strong melee, retain.
+    (R) Secret Tunnel: Q: Mine block, gain 1 mana. A(?): Replace horizontal 1x2x5 with air for 5 seconds.
+
+
 
 
 TODO: Endermen and Phantoms (Tier 1)
