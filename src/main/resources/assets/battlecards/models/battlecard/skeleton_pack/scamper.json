@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld",
     "textures": {
-        "layer2": "battlecards:item/card_icons/defense",
+        "layer2": "battlecards:item/skeleton_pack/card_icon/defense",
         "layer1": "battlecards:item/skeleton_pack/scamper",
         "layer0": "battlecards:item/skeleton_pack/background"
     }
