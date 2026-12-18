@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld",
     "textures": {
-        "layer2": "battlecards:item/card_icons/melee",
+        "layer2": "battlecards:item/illager_pack/card_icon/melee",
         "layer1": "battlecards:item/illager_pack/johnny/crushing_iron",
         "layer0": "battlecards:item/illager_pack/background"
     }

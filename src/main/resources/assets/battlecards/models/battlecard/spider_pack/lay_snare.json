@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld",
     "textures": {
-        "layer2": "battlecards:item/card_icons/melee",
+        "layer2": "battlecards:item/spider_pack/card_icon/trap",
         "layer1": "battlecards:item/spider_pack/lay_snare",
         "layer0": "battlecards:item/spider_pack/background"
     }

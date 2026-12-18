@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld",
     "textures": {
-        "layer2": "battlecards:item/card_icons/projectile",
+        "layer2": "battlecards:item/basic_cards/card_icon/projectile",
         "layer1": "battlecards:item/passable_papercraft/five_ply",
         "layer0": "battlecards:item/unknown_card_background"
     }

@@ -1,7 +1,7 @@
 {
     "parent": "item/handheld",
     "textures": {
-        "layer2": "battlecards:item/card_icons/exotic",
+        "layer2": "battlecards:item/basic_cards/card_icon/status",
         "layer1": "battlecards:item/basic_cards/slow_falling",
         "layer0": "battlecards:item/unknown_card_background"
     }
